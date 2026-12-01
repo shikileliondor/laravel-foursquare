@@ -21,6 +21,7 @@ class ChurchController extends ApiController
 
         $churches = Church::query()
             ->manageableBy($request->user())
+            ->when($request->boolean('revapp_pilot'), fn ($query) => $query->revappPilot())
             ->with(['district', 'image'])
             ->search($request->string('search')->toString())
             ->when($request->filled('district_id'), fn ($q) => $q->where('district_id', $request->string('district_id')->toString()))

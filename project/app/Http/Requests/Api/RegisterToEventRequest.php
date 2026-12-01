@@ -37,6 +37,8 @@ class RegisterToEventRequest extends FormRequest
             'email' => ['nullable', 'email', 'max:255'],
             'church_id' => ['nullable', 'uuid', 'exists:churches,id'],
             'church_name' => ['nullable', 'string', 'max:255'],
+            'registration_form_version' => ['sometimes', 'required', 'regex:/^[a-f0-9]{64}$/D'],
+            'answers' => ['sometimes', 'array', 'max:12'],
             'website' => ['prohibited'],
         ];
     }

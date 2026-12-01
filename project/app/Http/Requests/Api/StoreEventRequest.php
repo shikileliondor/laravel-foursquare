@@ -4,6 +4,7 @@ namespace App\Http\Requests\Api;
 
 use App\Http\Requests\Api\Concerns\ValidatesScope;
 use App\Models\Event;
+use App\Support\RegistrationFields;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -36,6 +37,6 @@ class StoreEventRequest extends FormRequest
             'priority' => ['sometimes', Rule::in(Event::PRIORITIES)],
             'is_featured' => ['boolean'],
             'status' => ['sometimes', Rule::in(Event::STATUSES)],
-        ], $this->scopeRules(required: true));
+        ], $this->scopeRules(required: true), RegistrationFields::rules());
     }
 }

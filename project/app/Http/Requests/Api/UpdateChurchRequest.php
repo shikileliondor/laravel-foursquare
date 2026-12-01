@@ -40,6 +40,8 @@ class UpdateChurchRequest extends FormRequest
             'main_service_time' => ['nullable', 'string', 'max:30'],
             'description' => ['nullable', 'string'],
             'image_media_id' => ['nullable', 'uuid', 'exists:media,id'],
+            'show_polls' => ['sometimes', 'boolean:strict'],
+            'show_courses' => ['sometimes', 'boolean:strict'],
             'status' => ['sometimes', Rule::in(Church::STATUSES)],
         ];
     }

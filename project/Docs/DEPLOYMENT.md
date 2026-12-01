@@ -20,6 +20,13 @@ Après chaque push sur `main`, GitHub lance les tests, prépare `foursquare-rele
 
 5. Supprimer `foursquare-release.zip`.
 
+Sauvegarder les PDF des formations dans `storage/app/private/course-pdfs` en
+même temps que la base, puis restaurer les deux ensemble. Après restauration,
+ouvrir un PDF publié pour vérifier le téléchargement. La tâche quotidienne de
+nettoyage retire seulement les PDF sans référence en base et vieux de plus de
+24 heures. Pour prévisualiser ce nettoyage, utiliser
+`php artisan courses:prune-documents --dry-run`.
+
 Configuration à faire une fois : la racine web du sous-domaine `api.studiobeyam.net` pointe sur le sous-dossier `public/` du dossier de l'API ; PHP **8.4.1 ou plus** ; `storage/` et `bootstrap/cache/` inscriptibles ; `.env` de production (`APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://api.studiobeyam.net`, base MySQL de l'hébergement, même `APP_KEY` à chaque mise à jour, `PUBLIC_CACHE_STORE=file` pour servir les lectures publiques sans MySQL). Après une modification du `.env`, relancer `php artisan optimize`.
 
 Tâche cron cPanel obligatoire pour publier la notification du verset du jour à 07 h 00, heure d’Abidjan : `php artisan schedule:run` toutes les minutes. Ajouter aussi `php artisan queue:work --stop-when-empty --quiet` toutes les minutes uniquement si `FCM_QUEUE=true` (voir plus bas).

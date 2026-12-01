@@ -14,6 +14,7 @@ use App\Models\DailyMeditation;
 use App\Models\DailyVerse;
 use App\Models\Event;
 use App\Models\News;
+use App\Models\Poll;
 use App\Models\Setting;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -34,7 +35,7 @@ class HomeController extends ApiController
         $banners = Banner::query()->visible()->with('media')->orderBy('display_order')->limit(10)->get();
 
         $news = fn () => News::query()->published()->relevantTo($church)->with(self::PUBLIC_CONTENT_RELATIONS);
-        $events = fn () => Event::query()->published()->relevantTo($church)->with(self::PUBLIC_CONTENT_RELATIONS);
+        $events = fn () => Event::query()->published()->relevantTo($church)->with(self::PUBLIC_CONTENT_RELATIONS)->withCount('registrations as registration_count');
 
         $featuredNews = $news()->where('is_featured', true)
             ->orderByDesc('published_at')
@@ -45,6 +46,10 @@ class HomeController extends ApiController
         $featuredEvent = $events()->where('is_featured', true)->timeStatus('UPCOMING')->orderBy('start_at')->first();
         $latestNews = $news()->latest('published_at')->limit(10)->get();
         $upcomingEvents = $events()->timeStatus('UPCOMING')->orderBy('start_at')->limit(10)->get();
+        $activePoll = $church && $church->isRevappPilot() && $church->show_polls
+            ? Poll::query()->where('church_id', $church->id)->openAt(now())
+                ->orderByDesc('opens_at')->orderByDesc('id')->first(['id', 'title', 'closes_at'])
+            : null;
 
         return ApiResponse::ok([
             'daily_verse' => ($verse = DailyVerse::query()->whereDate('publication_date', today())->first())
@@ -55,6 +60,11 @@ class HomeController extends ApiController
                 : null,
             'church' => $church ? ChurchResource::make($church->load(['district', 'image']))->resolve() : null,
             'launch_church' => $this->launchChurch(),
+            'active_poll' => $activePoll ? [
+                'id' => $activePoll->id,
+                'title' => $activePoll->title,
+                'closes_at' => $activePoll->closes_at->toIso8601String(),
+            ] : null,
             'social_links' => Setting::socialLinks(),
             // Lien de paiement externe (Wave…) ouvert par le bouton « Faire un don ».
             'donation_url' => Setting::read('donation_url'),

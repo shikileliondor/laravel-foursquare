@@ -1,5 +1,6 @@
 <?php
 
+use App\Console\Commands\PruneCourseDocuments;
 use App\Console\Commands\PublishDailyMeditation;
 use App\Console\Commands\PublishDailyVerse;
 use App\Console\Commands\ReclaimStuckNotifications;
@@ -12,6 +13,8 @@ Schedule::call(function () {
         ->where('expires_at', '<', now())
         ->delete();
 })->daily()->description('Delete expired team invitations');
+
+Schedule::command(PruneCourseDocuments::class)->daily()->withoutOverlapping();
 
 // Une notification dont le worker est mort reste bloquee et devient
 // irrecuperable depuis le panel : on la libere pour qu'elle soit renvoyable.

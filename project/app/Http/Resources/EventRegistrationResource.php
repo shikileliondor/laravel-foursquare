@@ -25,6 +25,7 @@ class EventRegistrationResource extends JsonResource
             'email' => $this->email,
             'church_id' => $this->church_id,
             'church_name' => $this->churchLabel(),
+            'answers' => $this->answers ?? [],
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

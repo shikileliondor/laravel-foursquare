@@ -14,7 +14,9 @@ class EventRegistration extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['event_id', 'full_name', 'phone', 'email', 'church_id', 'church_name'];
+    protected $fillable = ['event_id', 'full_name', 'phone', 'email', 'church_id', 'church_name', 'answers'];
+
+    protected $casts = ['answers' => 'array'];
 
     /**
      * @return BelongsTo<Event, $this>

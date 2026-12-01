@@ -29,7 +29,8 @@ class UserPolicy
      */
     public function create(User $user, array $data = []): bool
     {
-        return $this->canAssign($user, $data['role'] ?? null);
+        return $this->canAssign($user, $data['role'] ?? null)
+            && ($user->isSuperAdmin() || ! array_intersect(User::REGISTRATION_PERMISSIONS, array_keys($data)));
     }
 
     /**
@@ -37,6 +38,11 @@ class UserPolicy
      */
     public function update(User $user, User $target, array $data = []): bool
     {
+        if (! $user->isSuperAdmin() && (array_intersect(User::REGISTRATION_PERMISSIONS, array_keys($data))
+            || (! $user->is($target) && $target->hasRegistrationPermissions()))) {
+            return false;
+        }
+
         if ($user->is($target)) {
             foreach (['role', 'status', 'district_id', 'church_id'] as $field) {
                 if (array_key_exists($field, $data) && $data[$field] !== $target->getAttribute($field)) {
@@ -53,7 +59,8 @@ class UserPolicy
 
     public function delete(User $user, User $target): bool
     {
-        return ! $user->is($target) && $this->governs($user, $target);
+        return ! $user->is($target) && $this->governs($user, $target)
+            && ($user->isSuperAdmin() || ! $target->hasRegistrationPermissions());
     }
 
     private function governs(User $user, User $target): bool

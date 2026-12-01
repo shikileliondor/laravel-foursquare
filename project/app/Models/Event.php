@@ -11,8 +11,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/** @property list<array{id: string, label: string, type: string, required: bool, options?: list<string>}>|null $registration_fields */
 class Event extends Model
 {
     use HasSlug, HasUuids, RefreshesPublicCache;
@@ -28,7 +30,8 @@ class Event extends Model
         'district_id', 'church_id', 'organizer_name', 'start_at', 'end_at',
         'venue_name', 'address', 'commune', 'latitude', 'longitude',
         'contact_phone', 'official_whatsapp', 'priority', 'is_featured', 'status', 'created_by',
-        'category_id', 'registration_enabled',
+        'category_id', 'registration_enabled', 'registration_fields', 'registration_deadline',
+        'registration_capacity', 'registration_confirmation',
     ];
 
     /** @var array<string, string> */
@@ -37,9 +40,30 @@ class Event extends Model
         'end_at' => 'datetime',
         'is_featured' => 'boolean',
         'registration_enabled' => 'boolean',
+        'registration_fields' => 'array',
+        'registration_deadline' => 'datetime',
+        'registration_capacity' => 'integer',
+        'registration_access_restricted' => 'boolean',
         'latitude' => 'float',
         'longitude' => 'float',
     ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $event): void {
+            if (! $event->registration_access_restricted && $event->scope_type === 'CHURCH' && $event->church_id !== null
+                && ($event->isDirty(['scope_type', 'church_id']) || ! $event->exists)
+                && Church::query()->revappPilot()->whereKey($event->church_id)->exists()) {
+                $event->registration_access_restricted = true;
+            }
+        });
+    }
+
+    public function requiresRegistrationPermission(): bool
+    {
+        return (bool) $this->registration_access_restricted || ($this->scope_type === 'CHURCH' && $this->church !== null
+            && $this->church->slug === config('foursquare.revapp_pilot_church_slug'));
+    }
 
     /**
      * Computed, never stored: UPCOMING | ONGOING | PAST.
@@ -95,6 +119,12 @@ class Event extends Model
         return $this->hasMany(EventRegistration::class);
     }
 
+    /** @return BelongsToMany<Course, $this> */
+    public function courses(): BelongsToMany
+    {
+        return $this->belongsToMany(Course::class);
+    }
+
     /**
      * Contenu destiné aux fidèles de cette église (national, district, église).
      *
@@ -111,7 +141,10 @@ class Event extends Model
      */
     public function registrationOpen(): bool
     {
-        return $this->registration_enabled && $this->status === 'PUBLISHED' && $this->end_at > now();
+        $now = now();
+
+        return $this->registration_enabled && $this->status === 'PUBLISHED' && $this->end_at > $now
+            && ($this->registration_deadline === null || $this->registration_deadline > $now);
     }
 
     /**
@@ -123,6 +156,16 @@ class Event extends Model
     public function scopeManageableBy(Builder $query, User $user): Builder
     {
         return Perimeter::restrictContent($query, $user, 'scope_type');
+    }
+
+    /**
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    public function scopeUnrestrictedRegistrations(Builder $query): Builder
+    {
+        return $query->where('registration_access_restricted', false)
+            ->whereDoesntHave('church', fn (Builder $church) => $church->revappPilot());
     }
 
     /**

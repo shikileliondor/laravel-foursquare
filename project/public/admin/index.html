@@ -354,6 +354,20 @@
                 font-weight: 600;
             }
 
+            .nested-fields {
+                padding: 12px;
+                margin: 8px 0;
+                border: 1px solid var(--line, #ddd);
+                border-radius: 8px;
+                min-width: 0;
+            }
+            .nested-fields label {
+                display: grid;
+                gap: 5px;
+            }
+            .nested-fields [hidden] {
+                display: none;
+            }
             .field.has-err input,
             .field.has-err select,
             .field.has-err textarea {
@@ -2873,6 +2887,29 @@
                             label: 'Mettre à la une',
                             type: 'checkbox',
                         },
+                        { section: 'Formulaire d’inscription' },
+                        {
+                            name: 'registration_deadline',
+                            label: 'Date limite',
+                            type: 'datetime-local',
+                        },
+                        {
+                            name: 'registration_capacity',
+                            label: 'Nombre de places',
+                            type: 'number',
+                            hint: 'Laisser vide pour un nombre illimité.',
+                        },
+                        {
+                            name: 'registration_confirmation',
+                            label: 'Message de confirmation',
+                            type: 'textarea',
+                        },
+                        {
+                            name: 'registration_fields',
+                            label: 'Champs personnalisés',
+                            type: 'rows',
+                            wide: true,
+                        },
                     ],
                 },
                 registrations: {
@@ -2890,8 +2927,151 @@
                         ['event.title', 'Événement'],
                         ['church_name', 'Église'],
                         ['created_at', 'Inscrit le'],
+                        ['answers', 'Réponses', 'registration-answers'],
                     ],
                     fields: [],
+                },
+                polls: {
+                    label: 'Sondages',
+                    newLabel: 'Nouveau sondage',
+                    search: true,
+                    description: 'Sondages anonymes et résultats par église.',
+                    columns: [
+                        ['title', 'Titre', 'title'],
+                        ['closes_at', 'Clôture'],
+                        ['votes_count', 'Votes'],
+                        ['status', 'Statut'],
+                    ],
+                    defaults: { status: 'DRAFT' },
+                    rowActions: [
+                        {
+                            label: 'Résultats CSV',
+                            icon: 'download',
+                            show: () => true,
+                            download: '/export',
+                        },
+                    ],
+                    fields: [
+                        {
+                            name: 'church_id',
+                            label: 'Église',
+                            type: 'ref',
+                            ref: 'churches',
+                            required: true,
+                        },
+                        { name: 'title', label: 'Titre', required: true },
+                        {
+                            name: 'description',
+                            label: 'Description',
+                            type: 'textarea',
+                        },
+                        {
+                            name: 'opens_at',
+                            label: 'Ouverture',
+                            type: 'datetime-local',
+                            required: true,
+                        },
+                        {
+                            name: 'closes_at',
+                            label: 'Clôture',
+                            type: 'datetime-local',
+                            required: true,
+                        },
+                        {
+                            name: 'status',
+                            label: 'Statut',
+                            type: 'select',
+                            required: true,
+                            options: ['DRAFT', 'PUBLISHED', 'ARCHIVED'],
+                        },
+                        {
+                            name: 'results_published',
+                            label: 'Afficher les résultats après la clôture',
+                            type: 'checkbox',
+                        },
+                        {
+                            name: 'questions',
+                            label: 'Questions',
+                            type: 'rows',
+                            wide: true,
+                        },
+                    ],
+                },
+                courses: {
+                    label: 'Formations bibliques',
+                    newLabel: 'Nouvelle formation',
+                    search: true,
+                    description:
+                        'Catalogue, sessions et supports de cours en PDF.',
+                    columns: [
+                        ['cover.url', '', 'thumb'],
+                        ['title', 'Titre', 'title'],
+                        ['trainer', 'Formateur'],
+                        ['category.name', 'Catégorie'],
+                        ['status', 'Statut'],
+                    ],
+                    defaults: { status: 'DRAFT' },
+                    fields: [
+                        {
+                            name: 'church_id',
+                            label: 'Église',
+                            type: 'ref',
+                            ref: 'churches',
+                            required: true,
+                        },
+                        { name: 'title', label: 'Titre', required: true },
+                        {
+                            name: 'description',
+                            label: 'Description',
+                            type: 'textarea',
+                            required: true,
+                        },
+                        {
+                            name: 'cover_media_id',
+                            label: 'Image de couverture',
+                            type: 'image',
+                            wide: true,
+                        },
+                        {
+                            name: 'category_id',
+                            label: 'Catégorie',
+                            type: 'ref',
+                            ref: 'course-categories',
+                        },
+                        { name: 'trainer', label: 'Formateur' },
+                        { name: 'level', label: 'Niveau' },
+                        { name: 'duration', label: 'Durée' },
+                        {
+                            name: 'objectives',
+                            label: 'Objectifs',
+                            type: 'textarea',
+                        },
+                        {
+                            name: 'requirements',
+                            label: 'Conditions de participation',
+                            type: 'textarea',
+                        },
+                        {
+                            name: 'programme',
+                            label: 'Programme des enseignements',
+                            type: 'textarea',
+                        },
+                        {
+                            name: 'event_ids',
+                            label: 'Sessions',
+                            type: 'multi-ref',
+                            ref: 'events',
+                            wide: true,
+                            hint: 'Choisissez les événements de cette église. Pour une nouvelle session, créez d’abord un événement.',
+                        },
+                        {
+                            name: 'status',
+                            label: 'Statut',
+                            type: 'select',
+                            required: true,
+                            options: ['DRAFT', 'PUBLISHED', 'ARCHIVED'],
+                        },
+                    ],
                 },
                 banners: {
                     label: 'Bannières',
@@ -3168,6 +3348,35 @@
                         },
                     ],
                 },
+                'course-categories': {
+                    label: 'Catégories de formation',
+                    tab: 'Formations',
+                    description:
+                        'Classement du catalogue des formations bibliques.',
+                    perm: 'categories',
+                    newLabel: 'Nouvelle catégorie de formation',
+                    search: true,
+                    columns: [
+                        ['name', 'Nom', 'title'],
+                        ['slug', 'Identifiant'],
+                        ['display_order', 'Ordre'],
+                        ['is_active', 'Active'],
+                    ],
+                    fields: [
+                        { name: 'name', label: 'Nom', required: true },
+                        {
+                            name: 'display_order',
+                            label: 'Ordre',
+                            type: 'number',
+                        },
+                        {
+                            name: 'is_active',
+                            label: 'Active',
+                            type: 'checkbox',
+                        },
+                    ],
+                    defaults: { display_order: 0, is_active: true },
+                },
                 'event-categories': {
                     label: 'Catégories d’événements',
                     tab: 'Événements',
@@ -3338,6 +3547,20 @@
                     ],
                     defaults: { role: 'CHURCH_ADMIN', status: 'ACTIVE' },
                     fields: [
+                        {
+                            name: 'can_view_registrations',
+                            label: 'Consulter les inscrits de Niangon',
+                            hint: 'Un changement de rôle ou de périmètre retire les habilitations. Enregistrez le compte avant de les réattribuer.',
+                            type: 'checkbox',
+                            superAdmin: true,
+                        },
+                        {
+                            name: 'can_export_registrations',
+                            label: 'Exporter les inscrits de Niangon',
+                            type: 'checkbox',
+                            superAdmin: true,
+                        },
+
                         { name: 'name', label: 'Nom', required: true },
                         {
                             name: 'email',
@@ -3485,6 +3708,16 @@
                             tabs: ['events', 'registrations'],
                         },
                         {
+                            label: 'Sondages',
+                            icon: 'clipboard',
+                            tabs: ['polls'],
+                        },
+                        {
+                            label: 'Formations bibliques',
+                            icon: 'book-open',
+                            tabs: ['courses'],
+                        },
+                        {
                             label: 'Bannières',
                             icon: 'megaphone',
                             tabs: ['banners'],
@@ -3537,7 +3770,11 @@
                         {
                             label: 'Catégories',
                             icon: 'tag',
-                            tabs: ['news-categories', 'event-categories'],
+                            tabs: [
+                                'news-categories',
+                                'event-categories',
+                                'course-categories',
+                            ],
                         },
                     ],
                 },
@@ -3931,7 +4168,15 @@
                                 field(
                                     f,
                                     values[f.name] ?? '',
-                                    errors[f.name],
+                                    errors[f.name] ||
+                                        (f.type === 'rows'
+                                            ? Object.entries(errors).find(
+                                                  ([name]) =>
+                                                      name.startsWith(
+                                                          f.name + '.',
+                                                      ),
+                                              )?.[1]
+                                            : undefined),
                                     churches,
                                 ),
                             )
@@ -4146,6 +4391,11 @@
             function cell(row, [path, , type]) {
                 const v = dig(row, path);
 
+                if (type === 'registration-answers') {
+                    if (!v?.length) return '—';
+                    return `<details><summary>Voir (${v.length})</summary>${v.map((answer) => `<div><strong>${esc(answer.label)}</strong> · ${esc(typeof answer.value === 'boolean' ? (answer.value ? 'Oui' : 'Non') : answer.value)}</div>`).join('')}</details>`;
+                }
+
                 if (type === 'delivery') return deliveryCell(row);
 
                 if (type === 'thumb')
@@ -4192,9 +4442,19 @@
 
             // Relation dropdowns stay small; cache them per resource.
             const refCache = {};
+            function clearRefOptions(resource) {
+                Object.keys(refCache)
+                    .filter((key) => key.split('?')[0] === resource)
+                    .forEach((key) => delete refCache[key]);
+            }
             async function refOptions(key) {
                 if (!refCache[key]) {
-                    refCache[key] = api('/admin/' + key + '?per_page=100')
+                    refCache[key] = api(
+                        '/admin/' +
+                            key +
+                            (key.includes('?') ? '&' : '?') +
+                            'per_page=100',
+                    )
                         .then((r) =>
                             r.data.map((row) => ({
                                 id: row.id,
@@ -4635,7 +4895,7 @@
                 $('main').innerHTML =
                     renderHead(
                         res,
-                        (res.exportPath
+                        (res.exportPath && me?.can_export_any_registrations
                             ? `<button class="btn" id="export">${icon('download')}<span>Exporter (CSV)</span></button>`
                             : '') +
                             (res.noCreate
@@ -4656,7 +4916,7 @@
 
                 bindSearch(loadRows);
 
-                if (res.exportPath)
+                if ($('export'))
                     $('export').onclick = () =>
                         download(res.exportPath, key + '.csv').catch((err) =>
                             toast(err.message, true),
@@ -4766,6 +5026,18 @@
                         if (question && !confirm(question)) return;
                         b.disabled = true;
                         try {
+                            if (act.download) {
+                                await download(
+                                    '/admin/' +
+                                        key +
+                                        '/' +
+                                        row.id +
+                                        act.download,
+                                    key + '-' + row.id + '.csv',
+                                );
+                                b.disabled = false;
+                                return;
+                            }
                             const r = await api(
                                 '/admin/' +
                                     key +
@@ -4820,7 +5092,7 @@
                             await api('/admin/' + key + '/' + row.id, {
                                 method: 'DELETE',
                             });
-                            delete refCache[key];
+                            clearRefOptions(key);
                             toast('Supprimé');
                             loadRows();
                         } catch (err) {
@@ -4993,7 +5265,12 @@
                     res.fields
                         .filter((f) => f.type === 'ref')
                         .map(async (f) => {
-                            refs[f.name] = await refOptions(f.ref);
+                            const resource =
+                                f.ref === 'churches' &&
+                                (key === 'courses' || key === 'polls')
+                                    ? 'churches?revapp_pilot=1'
+                                    : f.ref;
+                            refs[f.name] = await refOptions(resource);
                         }),
                 );
 
@@ -5002,7 +5279,18 @@
                     isNew ? res.defaults || {} : {},
                     row,
                 );
-                const visible = (f) => !f.showIf || f.showIf(values);
+                if (key === 'courses' || key === 'polls') {
+                    values.church_id ||= refs.church_id[0]?.id;
+                    if (key === 'courses' && values.church_id) {
+                        refs.event_ids = await refOptions(
+                            'events?scope=CHURCH&church_id=' +
+                                encodeURIComponent(values.church_id),
+                        );
+                    }
+                }
+                const visible = (f) =>
+                    (!f.superAdmin || me?.role === 'SUPER_ADMIN') &&
+                    (!f.showIf || f.showIf(values));
                 const title = isNew
                     ? res.newLabel || 'Nouveau — ' + res.label
                     : res.editLabel
@@ -5030,6 +5318,19 @@
                             ),
                         )
                         .join('')}
+                    ${
+                        key === 'courses' && !isNew
+                            ? `<div class="field wide" data-course-sessions></div><div class="field wide" data-course-documents>
+                        <h3>Supports de cours (PDF)</h3>
+                        <div data-document-list></div>
+                        <div class="grid nested-fields">
+                            <label>Titre du PDF<input data-upload-title></label>
+                            <label>Fichier PDF<input type="file" accept=".pdf,application/pdf" data-upload-file></label>
+                            <button type="button" class="btn" data-pdf-upload>Ajouter le PDF</button>
+                        </div>
+                    </div>`
+                            : ''
+                    }
                     <div class="actions">
                       <button class="btn ghost" type="button" id="cancel">Annuler</button>
                       <span class="spacer"></span>
@@ -5049,6 +5350,28 @@
 
                     bindImageFields(form, values);
                     bindRichText(form);
+                    bindFormRows(form, values);
+                    bindCourseDocuments(form, row);
+                    const sessions = form.querySelector(
+                        '[data-course-sessions]',
+                    );
+                    if (sessions && row.sessions?.length) {
+                        sessions.innerHTML = `<h3>Participants aux sessions</h3>${row.sessions.map((session, index) => `<p>${esc(session.title)} · ${plural(session.registrations_count || 0, 'inscription')} ${session.can_export_participants ? `<button class="btn sm" type="button" data-session-export="${index}">Exporter (CSV)</button>` : ''}</p>`).join('')}`;
+                        sessions
+                            .querySelectorAll('[data-session-export]')
+                            .forEach((button) => {
+                                button.onclick = () =>
+                                    download(
+                                        '/admin/registrations/export?event_id=' +
+                                            row.sessions[
+                                                button.dataset.sessionExport
+                                            ].id,
+                                        'participants.csv',
+                                    ).catch((error) =>
+                                        toast(error.message, true),
+                                    );
+                            });
+                    }
 
                     if (res.preview) {
                         const paint = () => {
@@ -5091,10 +5414,22 @@
                                 return;
                             }
 
+                            if (f.type === 'rows') {
+                                payload[f.name] = formRows(
+                                    form.querySelector(
+                                        `[data-rows="${f.name}"]`,
+                                    ),
+                                );
+                                return;
+                            }
                             const el = form.elements[f.name];
                             if (!el) return;
 
-                            if (f.type === 'checkbox')
+                            if (f.type === 'multi-ref')
+                                payload[f.name] = [...el.selectedOptions].map(
+                                    (option) => option.value,
+                                );
+                            else if (f.type === 'checkbox')
                                 payload[f.name] = el.checked;
                             else if (f.type === 'number')
                                 payload[f.name] =
@@ -5115,8 +5450,16 @@
                                     body: payload,
                                 },
                             );
-                            delete refCache[key];
+                            clearRefOptions(key);
                             state.editing = null;
+                            if (key === 'courses' && isNew) {
+                                state.editing = r.data;
+                                toast(
+                                    'Formation créée. Vous pouvez ajouter les PDF.',
+                                );
+                                renderForm();
+                                return;
+                            }
                             toast(
                                 ...(res.afterSave?.(r.data, row) || [
                                     isNew ? 'Créé' : 'Enregistré',
@@ -5149,11 +5492,240 @@
                 const out = {};
                 res.fields.forEach((f) => {
                     if (!f.name) return;
+                    if (f.type === 'rows') {
+                        out[f.name] = formRows(
+                            form.querySelector(`[data-rows="${f.name}"]`),
+                        );
+                        return;
+                    }
                     const el = form.elements[f.name];
                     if (!el) return;
+                    if (f.type === 'multi-ref') {
+                        out[f.name] = [...el.selectedOptions].map(
+                            (option) => option.value,
+                        );
+                        return;
+                    }
                     out[f.name] = f.type === 'checkbox' ? el.checked : el.value;
                 });
                 return out;
+            }
+
+            function formRows(box) {
+                const poll = box.dataset.rows === 'questions';
+                return [...box.querySelectorAll('[data-row]')].map((row) => {
+                    const label = row.querySelector('[data-label]').value;
+                    const type = row.querySelector('[data-type]').value;
+                    const choices = row
+                        .querySelector('[data-choices]')
+                        .value.split(/\r?\n/)
+                        .map((line) => line.trim())
+                        .filter(Boolean);
+                    if (poll) return { label, type, choices };
+                    const field = {
+                        label,
+                        type,
+                        required: row.querySelector('[data-required]').checked,
+                    };
+                    if (row.dataset.id) field.id = row.dataset.id;
+                    if (type === 'select') field.options = choices;
+                    return field;
+                });
+            }
+
+            function bindFormRows(form, values) {
+                form.querySelectorAll('[data-rows]').forEach((box) => {
+                    const poll = box.dataset.rows === 'questions';
+                    const types = poll
+                        ? { single: 'Choix unique', multiple: 'Choix multiple' }
+                        : {
+                              text: 'Texte court',
+                              textarea: 'Texte long',
+                              boolean: 'Oui / Non',
+                              select: 'Liste de choix',
+                          };
+                    const draw = (rows) => {
+                        box.querySelector('[data-row-list]').innerHTML = rows
+                            .map(
+                                (row, index) => `
+                            <fieldset class="grid nested-fields" data-row data-id="${esc(row.id)}">
+                                <legend>${poll ? 'Question' : 'Champ'} ${index + 1}</legend>
+                                <label>Libellé<input data-label value="${esc(row.label)}"></label>
+                                <label>Type<select data-type>${Object.entries(
+                                    types,
+                                )
+                                    .map(
+                                        ([type, label]) =>
+                                            `<option value="${type}" ${type === row.type ? 'selected' : ''}>${label}</option>`,
+                                    )
+                                    .join('')}</select></label>
+                                <label class="wide" data-choice-box ${poll || row.type === 'select' ? '' : 'hidden'}>Choix, un par ligne
+                                    <textarea data-choices rows="3">${esc((row.choices || row.options || []).join('\n'))}</textarea>
+                                </label>
+                                ${poll ? '' : `<label class="check"><input type="checkbox" data-required ${row.required ? 'checked' : ''}> Obligatoire</label>`}
+                                <button type="button" class="btn sm" data-remove="${index}">Retirer</button>
+                            </fieldset>`,
+                            )
+                            .join('');
+                        box.querySelectorAll('[data-remove]').forEach(
+                            (button) => {
+                                button.onclick = () =>
+                                    draw(
+                                        formRows(box).filter(
+                                            (_, index) =>
+                                                index !==
+                                                Number(button.dataset.remove),
+                                        ),
+                                    );
+                            },
+                        );
+                        box.querySelectorAll('[data-type]').forEach(
+                            (select) => {
+                                select.onchange = () => {
+                                    select
+                                        .closest('[data-row]')
+                                        .querySelector(
+                                            '[data-choice-box]',
+                                        ).hidden =
+                                        !poll && select.value !== 'select';
+                                };
+                            },
+                        );
+                    };
+                    box.querySelector('[data-add-row]').onclick = () => {
+                        const rows = formRows(box);
+                        if (rows.length >= (poll ? 15 : 12)) return;
+                        draw([...rows, { type: poll ? 'single' : 'text' }]);
+                        box.querySelector(
+                            '[data-row]:last-child [data-label]',
+                        ).focus();
+                    };
+                    draw(values[box.dataset.rows] || []);
+                });
+            }
+
+            function bindCourseDocuments(form, course) {
+                const box = form.querySelector('[data-course-documents]');
+                if (!box) return;
+                const path = '/admin/courses/' + course.id + '/documents';
+                let documents = course.documents || [];
+                const draw = () => {
+                    box.querySelector('[data-document-list]').innerHTML =
+                        documents
+                            .map(
+                                (pdf, index) => `
+                        <fieldset class="grid nested-fields" data-document="${index}">
+                            <legend>Support PDF ${index + 1}</legend>
+                            <label>Titre<input data-pdf-title value="${esc(pdf.title)}"></label>
+                            <label>Ordre<input data-pdf-order type="number" min="0" max="65535" value="${pdf.display_order}"></label>
+                            <label class="check"><input data-pdf-live type="checkbox" ${pdf.is_published ? 'checked' : ''}> Publié</label>
+                            <div class="actions">
+                                <button type="button" class="btn sm" data-pdf-read>Télécharger</button>
+                                <button type="button" class="btn sm" data-pdf-save>Enregistrer le PDF</button>
+                                <button type="button" class="btn sm" data-pdf-delete>Supprimer</button>
+                            </div>
+                        </fieldset>`,
+                            )
+                            .join('');
+                    box.querySelectorAll('[data-document]').forEach((row) => {
+                        const index = Number(row.dataset.document);
+                        const pdf = documents[index];
+                        const url = path + '/' + pdf.id;
+                        row.querySelector('[data-pdf-read]').onclick = () =>
+                            download(url + '/file', pdf.title + '.pdf').catch(
+                                (error) => toast(error.message, true),
+                            );
+                        row.querySelector('[data-pdf-save]').onclick = (
+                            event,
+                        ) =>
+                            run(
+                                event.currentTarget,
+                                async () => {
+                                    const result = await api(url, {
+                                        method: 'PATCH',
+                                        body: {
+                                            title: row.querySelector(
+                                                '[data-pdf-title]',
+                                            ).value,
+                                            display_order: Number(
+                                                row.querySelector(
+                                                    '[data-pdf-order]',
+                                                ).value,
+                                            ),
+                                            is_published:
+                                                row.querySelector(
+                                                    '[data-pdf-live]',
+                                                ).checked,
+                                        },
+                                    });
+                                    documents[index] = result.data;
+                                },
+                                'PDF enregistré',
+                            );
+                        row.querySelector('[data-pdf-delete]').onclick = (
+                            event,
+                        ) => {
+                            if (!confirm('Supprimer ce support PDF ?')) return;
+                            run(
+                                event.currentTarget,
+                                async () => {
+                                    await api(url, { method: 'DELETE' });
+                                    documents.splice(index, 1);
+                                },
+                                'PDF supprimé',
+                            );
+                        };
+                    });
+                };
+                const run = async (button, task, message) => {
+                    button.disabled = true;
+                    try {
+                        await task();
+                        documents.sort(
+                            (a, b) => a.display_order - b.display_order,
+                        );
+                        course.documents = documents;
+                        draw();
+                        toast(message);
+                    } catch (error) {
+                        toast(
+                            Object.values(
+                                error.payload?.fields || {},
+                            ).flat()[0] || error.message,
+                            true,
+                        );
+                    } finally {
+                        button.disabled = false;
+                    }
+                };
+                box.querySelector('[data-pdf-upload]').onclick = (event) =>
+                    run(
+                        event.currentTarget,
+                        async () => {
+                            const title = box.querySelector(
+                                '[data-upload-title]',
+                            );
+                            const input =
+                                box.querySelector('[data-upload-file]');
+                            if (!title.value.trim() || !input.files[0])
+                                throw new Error(
+                                    'Indiquez un titre et choisissez un fichier PDF.',
+                                );
+                            const body = new FormData();
+                            body.append('title', title.value);
+                            body.append('file', input.files[0]);
+                            const result = await api(path, {
+                                method: 'POST',
+                                body,
+                                raw: true,
+                            });
+                            documents.push(result.data);
+                            title.value = '';
+                            input.value = '';
+                        },
+                        'PDF ajouté comme brouillon',
+                    );
+                draw();
             }
 
             // Fill the thumbnail and wire the picker for every image field.
@@ -5300,6 +5872,25 @@
                     )
                     .join('')}
               </select>${hint}${err}</div>`;
+
+                if (f.type === 'rows')
+                    return `<div class="${cls}" data-rows="${f.name}">
+                        <h3>${esc(f.label)}</h3><div data-row-list></div>
+                        <button class="btn" type="button" data-add-row>${f.name === 'questions' ? 'Ajouter une question' : 'Ajouter un champ'}</button>
+                        ${err}</div>`;
+
+                if (f.type === 'multi-ref') {
+                    const selected = value || [];
+                    const choices = [...(options || [])];
+                    selected
+                        .filter(
+                            (id) => !choices.some((option) => option.id === id),
+                        )
+                        .forEach((id) => choices.push({ id, label: id }));
+                    return `<div class="${cls}">${lbl}<select multiple size="6" name="${f.name}" id="${id}">
+                        ${choices.map((option) => `<option value="${esc(option.id)}" ${selected.includes(option.id) ? 'selected' : ''}>${esc(option.label)}</option>`).join('')}
+                        </select>${hint}${err}</div>`;
+                }
 
                 if (f.type === 'ref')
                     return `<div class="${cls}">${lbl}

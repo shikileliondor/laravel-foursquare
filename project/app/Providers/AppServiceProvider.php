@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Course;
+use App\Models\Poll;
 use App\Models\User;
+use App\Policies\ChurchContentPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -40,6 +43,8 @@ class AppServiceProvider extends ServiceProvider
      */
     protected function configureGates(): void
     {
+        Gate::policy(Poll::class, ChurchContentPolicy::class);
+        Gate::policy(Course::class, ChurchContentPolicy::class);
         Gate::define('manage-national', fn (User $user) => $user->isNationalAdmin());
         Gate::define('manage-platform', fn (User $user) => $user->isSuperAdmin());
     }
@@ -75,6 +80,8 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(3)->by($request->ip()),
             Limit::perHour(10)->by($request->ip()),
         ]);
+
+        RateLimiter::for('poll-votes', fn (Request $request) => Limit::perMinute(15)->by($request->ip()));
 
         RateLimiter::for('uploads', fn (Request $request) => Limit::perMinute(20)->by($request->user()?->id ?: $request->ip()));
     }

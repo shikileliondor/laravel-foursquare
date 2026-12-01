@@ -16,9 +16,14 @@ class ChurchResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $pilot = $this->isRevappPilot();
+
         return [
             'id' => $this->id,
             'district_id' => $this->district_id,
+            'is_revapp_pilot' => $pilot,
+            'show_polls' => $pilot && $this->show_polls,
+            'show_courses' => $pilot && $this->show_courses,
             'name' => $this->name,
             'slug' => $this->slug,
             'code' => $this->code,

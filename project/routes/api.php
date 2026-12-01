@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Api\V1\Admin;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CourseController;
+use App\Http\Controllers\Api\V1\CourseDocumentController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\DiscoverController;
 use App\Http\Controllers\Api\V1\EventController;
@@ -11,6 +13,7 @@ use App\Http\Controllers\Api\V1\MediaController;
 use App\Http\Controllers\Api\V1\MeditationController;
 use App\Http\Controllers\Api\V1\NewsController;
 use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\PollController;
 use App\Http\Controllers\Api\V1\PrivacyConsentController;
 use App\Http\Controllers\Api\V1\PrivacyDataRequestController;
 use App\Http\Controllers\Api\V1\StructureController;
@@ -32,6 +35,12 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::get('events', [EventController::class, 'index'])->name('events.index');
         Route::get('events/{slug}', [EventController::class, 'show'])->name('events.show');
 
+        Route::get('polls', [PollController::class, 'index'])->name('polls.index');
+        Route::get('polls/{poll}', [PollController::class, 'show'])->name('polls.show');
+        Route::get('polls/{poll}/results', [PollController::class, 'results'])->name('polls.results');
+        Route::get('courses', [CourseController::class, 'index'])->name('courses.index');
+        Route::get('courses/{course}', [CourseController::class, 'show'])->name('courses.show');
+
         Route::get('districts', [StructureController::class, 'districts'])->name('districts.index');
         Route::get('churches', [StructureController::class, 'churches'])->name('churches.index');
         Route::get('churches/{slug}', [StructureController::class, 'church'])->name('churches.show');
@@ -50,6 +59,11 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
     // de débit : beaucoup de téléphones partagent une même IP (réseaux mobiles,
     // Wi-Fi d'une église) et chaque contrôle coûte des écritures en base.
     Route::get('media/{media}/file', [MediaController::class, 'file'])->name('media.file');
+
+    Route::get('courses/{course}/documents/{document}/file', [CourseDocumentController::class, 'file'])
+        ->middleware('throttle:api-public')->name('courses.documents.file');
+    Route::post('polls/{poll}/vote', [PollController::class, 'vote'])
+        ->middleware('throttle:poll-votes')->name('polls.vote');
 
     Route::post('devices', [DeviceController::class, 'store'])
         ->middleware('throttle:api-public')->name('devices.store');
@@ -87,6 +101,16 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
             Route::apiResource('churches', Admin\ChurchController::class);
             Route::apiResource('news', Admin\NewsController::class);
             Route::apiResource('events', Admin\EventController::class);
+            Route::apiResource('polls', Admin\PollController::class);
+            Route::get('polls/{poll}/results', [Admin\PollController::class, 'results'])->name('polls.results');
+            Route::get('polls/{poll}/export', [Admin\PollController::class, 'export'])->name('polls.export');
+            Route::apiResource('courses', Admin\CourseController::class);
+            Route::apiResource('course-categories', Admin\CourseCategoryController::class);
+            Route::post('courses/{course}/documents', [CourseDocumentController::class, 'store'])
+                ->middleware('throttle:uploads')->name('courses.documents.store');
+            Route::patch('courses/{course}/documents/{document}', [CourseDocumentController::class, 'update'])->name('courses.documents.update');
+            Route::delete('courses/{course}/documents/{document}', [CourseDocumentController::class, 'destroy'])->name('courses.documents.destroy');
+            Route::get('courses/{course}/documents/{document}/file', [CourseDocumentController::class, 'adminFile'])->name('courses.documents.file');
             Route::apiResource('news-categories', Admin\NewsCategoryController::class)
                 ->parameters(['news-categories' => 'category']);
             Route::apiResource('event-categories', Admin\EventCategoryController::class)

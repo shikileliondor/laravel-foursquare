@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Enums\AdminRole;
 use App\Models\Church;
 use App\Models\User;
+use App\Policies\EventRegistrationPolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -112,7 +113,11 @@ final class Perimeter
             return [];
         }
 
-        $modules = ['dashboard', 'news', 'events', 'registrations', 'notifications', 'media', 'churches'];
+        $modules = ['dashboard', 'news', 'events', 'polls', 'courses', 'notifications', 'media', 'churches'];
+
+        if ((new EventRegistrationPolicy)->viewAny($user)) {
+            $modules[] = 'registrations';
+        }
 
         if ($role !== AdminRole::ChurchAdmin) {
             $modules[] = 'districts';

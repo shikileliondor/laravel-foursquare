@@ -68,6 +68,75 @@ Le champ `daily_verse` de `/home` est national et ne dépend jamais de `for_chur
 
 Afficher les états de chargement, les listes vides et `error.message`. Gérer `401` comme une déconnexion admin, `404` comme un contenu introuvable et `422` avec `error.fields`. Les champs optionnels peuvent être `null` : ne pas inventer de contenu. Pour les autres détails, voir [API.md](API.md).
 
+## Inscriptions, calendrier, sondages et formations REVAPP
+
+Les sondages et formations sont activés pour l'église pilote Niangon Révélation.
+Le serveur identifie cette église par `REVAPP_PILOT_CHURCH_SLUG`, qui reprend par
+défaut le slug du seeder de lancement. La fiche église expose `is_revapp_pilot`
+pour permettre à Flutter d'afficher les entrées de navigation réservées au pilote.
+
+**Visibilité et navigation.** La fiche église et `data.church` sur `GET /home`
+exposent `show_polls` et `show_courses`. Ces réglages valent `true` par défaut
+pour l'église pilote et sont exposés à `false` pour les autres églises. Un
+administrateur habilité peut modifier l'un ou l'autre via
+`PATCH /admin/churches/{id}`, en envoyant de vrais booléens JSON. Quand un
+réglage vaut `false`, masquer le raccourci correspondant. La publication de
+chaque contenu est indépendante, et un détail publié déjà partagé reste accessible.
+Sur l'accueil, `active_poll` vaut `null` ou contient seulement `id`, `title`
+et `closes_at`. Utiliser cet aperçu pour une seule carte tant que l'heure de
+clôture n'est pas atteinte. Charger les questions au toucher avec
+`GET /polls/{id}`. Dans Mon église, charger le catalogue au toucher sur
+Formation biblique, puis les supports à l'ouverture de la fiche. Présenter
+Programme et Supports de cours comme des sections repliables.
+
+**Inscriptions personnalisées.** Le détail `GET /events/{slug-ou-uuid}` fournit
+`registration_enabled`, `registration_open`, `registration_deadline` (ISO 8601 ou
+`null`), `registration_capacity`, `registration_places_remaining` (`null` pour
+une capacité illimitée) et `registration_fields`. Chaque champ a un UUID `id`,
+un `label`, un `type` (`text`, `textarea`, `boolean` ou `select`), un booléen
+`required` et, pour `select`, une liste `options`. Les champs standards restent
+identiques. Dans `POST /events/{id}/register`, envoyer `answers` sous forme d'objet
+associant chaque UUID à sa valeur. Pour `boolean`, envoyer `true` ou `false`.
+Pour `select`, envoyer le libellé exact. Recopier `registration_form_version`
+du détail pour tout formulaire personnalisé. Si le serveur renvoie
+`409 REGISTRATION_FORM_CHANGED`, recharger la fiche. La confirmation est dans
+`data.message`.
+Une capacité atteinte donne `409 EVENT_FULL`, une inscription clôturée donne
+`409 REGISTRATION_CLOSED` et une réponse invalide donne `422`.
+Les réponses personnelles restent dans le périmètre administratif. Pour un
+événement du pilote, le super administrateur doit attribuer la consultation et,
+si nécessaire, le droit d'export séparément dans la fiche de l'administrateur.
+Le panel modifie les champs sur la fiche événement. Retirer un champ ne supprime
+pas les réponses déjà reçues.
+
+**Calendrier.** Appeler `GET /events?church_id={uuid}&from=2027-01-01&to=2027-01-31`.
+Les bornes au format `YYYY-MM-DD` sont inclusives et les événements chevauchant
+la période sont inclus. Pour la vue annuelle, demander l'année entière et suivre
+`meta.last_page`. Les filtres et le détail d'événement existants restent utilisables.
+
+**Sondages anonymes.** `GET /polls?for_church_id={uuid}&state=active` liste les
+sondages ouverts et `state=closed` les sondages clôturés. Le détail
+`GET /polls/{id}` contient `questions` (libellé, type `single` ou `multiple`,
+liste de choix) et `question_version`. Envoyer à `POST /polls/{id}/vote` un
+`installation_id` (UUID stable et distinct des autres fonctionnalités),
+`question_version` recopiée du détail et `answers` dans l'ordre des questions,
+par exemple `[[0], [0, 2]]`. Les index des choix commencent à zéro. La limitation
+est par installation. Les erreurs de conflit possibles sont `ALREADY_VOTED`,
+`POLL_CLOSED` et `POLL_CHANGED`. Quand `results_available` est vrai,
+`GET /polls/{id}/results` renvoie les agrégats par question et le nombre de
+participants. Pour une question à choix multiple, la somme des pourcentages peut
+dépasser 100 %.
+
+**Formations bibliques.** `GET /courses?for_church_id={uuid}` liste les formations
+publiées, avec un filtre facultatif `category_id`. `GET /courses/{id}` fournit
+le programme, les `sessions` (événements de la même église) et les `documents`
+PDF publiés, dans l'ordre prévu. Chaque document fournit `id`, `title`,
+`file_size`, `display_order` et `url`. Utiliser `url` pour charger le fichier
+dans le lecteur PDF ou le télécharger. Pour une session, utiliser son UUID
+d'événement et la route d'inscription habituelle. Le panel permet d'enregistrer
+la formation, d'y associer des événements, puis d'ajouter et de publier ses PDF
+(15 Mio maximum par fichier, sous réserve des limites PHP du serveur).
+
 ## Confidentialité et consentements
 
 L’application génère une fois un UUID aléatoire `subject_id`, le conserve dans son stockage sécurisé et l’utilise uniquement pour les événements de consentement. Chaque action utilise aussi un nouvel UUID `action_id` afin qu’une nouvelle tentative réseau ne crée pas de doublon.

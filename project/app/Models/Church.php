@@ -20,19 +20,28 @@ class Church extends Model
 
     protected $table = 'churches';
 
+    protected $attributes = ['show_polls' => true, 'show_courses' => true];
+
     protected $fillable = [
         'district_id', 'name', 'slug', 'code', 'pastor_name', 'address', 'commune', 'quartier',
         'secretariat_phone', 'official_whatsapp', 'official_email', 'latitude', 'longitude',
         'main_service_day', 'main_service_time', 'description', 'image_media_id', 'status',
         'city', 'service_times', 'facebook_url', 'youtube_url', 'instagram_url', 'tiktok_url', 'website_url',
-        'donation_url',
+        'donation_url', 'show_polls', 'show_courses',
     ];
 
     /** @var array<string, string> */
     protected $casts = [
         'latitude' => 'float',
         'longitude' => 'float',
+        'show_polls' => 'boolean',
+        'show_courses' => 'boolean',
     ];
+
+    public function isRevappPilot(): bool
+    {
+        return $this->slug === config('foursquare.revapp_pilot_church_slug');
+    }
 
     protected static function booted(): void
     {
@@ -102,6 +111,15 @@ class Church extends Model
     {
         return $query->where('churches.status', 'ACTIVE')
             ->whereHas('district', fn (Builder $d) => $d->where('status', 'ACTIVE'));
+    }
+
+    /**
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    public function scopeRevappPilot(Builder $query): Builder
+    {
+        return $query->where('churches.slug', config('foursquare.revapp_pilot_church_slug'));
     }
 
     /**

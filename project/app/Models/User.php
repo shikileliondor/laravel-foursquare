@@ -33,6 +33,8 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string|null $role
  * @property string|null $district_id
  * @property string|null $church_id
+ * @property bool $can_view_registrations
+ * @property bool $can_export_registrations
  * @property string $status
  * @property Carbon|null $last_login_at
  * @property Carbon|null $created_at
@@ -42,10 +44,14 @@ use Laravel\Sanctum\HasApiTokens;
  * @property-read Collection<int, Membership> $teamMemberships
  * @property-read Collection<int, Team> $teams
  */
-#[Fillable(['name', 'email', 'password', 'current_team_id', 'role', 'status', 'district_id', 'church_id'])]
+#[Fillable(['name', 'email', 'password', 'current_team_id', 'role', 'status', 'district_id', 'church_id', 'can_view_registrations', 'can_export_registrations'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements PasskeyUser
 {
+    public const REGISTRATION_PERMISSIONS = ['can_view_registrations', 'can_export_registrations'];
+
+    protected $attributes = ['can_view_registrations' => false, 'can_export_registrations' => false];
+
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasTeams, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
@@ -61,6 +67,8 @@ class User extends Authenticatable implements PasskeyUser
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'can_view_registrations' => 'boolean',
+            'can_export_registrations' => 'boolean',
         ];
     }
 
@@ -83,6 +91,11 @@ class User extends Authenticatable implements PasskeyUser
     public function adminRole(): ?AdminRole
     {
         return AdminRole::tryFrom((string) $this->role);
+    }
+
+    public function hasRegistrationPermissions(): bool
+    {
+        return $this->can_view_registrations || $this->can_export_registrations;
     }
 
     public function isAdmin(): bool
