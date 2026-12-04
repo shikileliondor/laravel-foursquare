@@ -2224,6 +2224,7 @@
                 GENERAL: 'Général',
                 DAILY_VERSE: 'Verset du jour',
                 DAILY_MEDITATION: 'Méditation du jour',
+                POLL: 'Sondage',
                 RECEIVED: 'Reçue',
                 VERIFYING: 'Vérification',
                 IN_PROGRESS: 'En traitement',
@@ -3233,7 +3234,7 @@
                             name: 'type',
                             label: 'Type',
                             type: 'select',
-                            options: ['GENERAL', 'NEWS', 'EVENT'],
+                            options: ['GENERAL', 'NEWS', 'EVENT', 'POLL'],
                             required: true,
                         },
                         {
@@ -3249,6 +3250,20 @@
                             type: 'ref',
                             ref: 'events',
                             showIf: (v) => v.type === 'EVENT',
+                        },
+                        {
+                            name: 'poll_id',
+                            label: 'Sondage lié',
+                            type: 'ref',
+                            ref: 'polls',
+                            showIf: (v) => v.type === 'POLL',
+                            hint: 'Choisissez l’audience « Église » et l’église du sondage.',
+                        },
+                        {
+                            name: 'expires_at',
+                            label: 'Visible jusqu’au',
+                            type: 'datetime-local',
+                            hint: 'Facultatif. Retire la notification de l’historique de l’application à cette date. Sans date : à la fin de l’événement ou du sondage lié, au retrait de l’actualité liée, sinon elle reste.',
                         },
                         {
                             name: 'audience',

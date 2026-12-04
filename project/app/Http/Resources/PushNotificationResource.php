@@ -23,6 +23,7 @@ class PushNotificationResource extends JsonResource
             'type' => $this->type,
             'news_id' => $this->news_id,
             'event_id' => $this->event_id,
+            'poll_id' => $this->poll_id,
             'daily_verse_id' => $this->daily_verse_id,
             'daily_meditation_id' => $this->daily_meditation_id,
             'audience' => $this->audience,
@@ -35,6 +36,7 @@ class PushNotificationResource extends JsonResource
             'failed_count' => $this->failed_count,
             'last_error' => $this->last_error,
             'sent_at' => $this->sent_at?->toIso8601String(),
+            'expires_at' => $this->expires_at?->toIso8601String(),
         ];
     }
 }

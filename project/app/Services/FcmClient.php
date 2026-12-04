@@ -79,6 +79,7 @@ class FcmClient
                 'type' => $notification->type,
                 'news_id' => $notification->news_id,
                 'event_id' => $notification->event_id,
+                'poll_id' => $notification->poll_id,
                 'daily_verse_id' => $notification->daily_verse_id,
                 'daily_meditation_id' => $notification->daily_meditation_id,
             ], fn ($value) => $value !== null)),

@@ -62,6 +62,16 @@ abstract class CrudController extends ApiController
      */
     abstract protected function rules(Request $request, ?Model $model = null): array;
 
+    /**
+     * Messages de validation propres à la ressource.
+     *
+     * @return array<string, string>
+     */
+    protected function messages(): array
+    {
+        return [];
+    }
+
     public function index(Request $request): JsonResponse
     {
         $this->authorizeFor('viewAny');
@@ -85,7 +95,7 @@ abstract class CrudController extends ApiController
 
     public function store(Request $request): JsonResponse
     {
-        $data = $request->validate($this->rules($request));
+        $data = $request->validate($this->rules($request), $this->messages());
 
         $this->authorizeFor('create', null, $data);
 
@@ -116,7 +126,7 @@ abstract class CrudController extends ApiController
     public function update(Request $request, string $id): JsonResponse
     {
         $item = $this->find($id);
-        $data = $request->validate($this->rules($request, $item));
+        $data = $request->validate($this->rules($request, $item), $this->messages());
 
         $this->authorizeFor('update', $item, $data);
 

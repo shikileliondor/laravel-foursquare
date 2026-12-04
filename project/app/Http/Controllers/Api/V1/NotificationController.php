@@ -17,9 +17,9 @@ class NotificationController extends ApiController
     public function index(Request $request): JsonResponse
     {
         $notifications = PushNotification::query()
-            ->where('status', 'SENT')
+            ->visibleInHistory()
             ->relevantTo($this->referenceChurch($request))
-            ->with(['news:id,slug', 'event:id,slug'])
+            ->with(['news:id,slug', 'event:id,slug,end_at', 'poll:id,closes_at'])
             ->orderByDesc('sent_at')
             ->paginate($this->perPage($request));
 

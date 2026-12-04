@@ -27,20 +27,39 @@ class NotificationController extends CrudController
     protected function rules(Request $request, ?Model $model = null): array
     {
         $required = $model ? 'sometimes' : 'required';
-        $audience = $request->input('audience') ?? ($model instanceof PushNotification ? $model->audience : 'ALL');
+        $stored = $model instanceof PushNotification ? $model : null;
+        $audience = $request->input('audience') ?? $stored->audience ?? 'ALL';
+        $type = $request->input('type') ?? $stored->type ?? 'GENERAL';
+        $church = $request->input('church_id') ?? $stored?->church_id;
 
         return [
             'title' => [$required, 'string', 'max:255'],
             'body' => [$required, 'string', 'max:1000'],
             'type' => ['sometimes', Rule::in(PushNotification::TYPES)],
-            'news_id' => ['nullable', 'uuid', 'exists:news,id'],
-            'event_id' => ['nullable', 'uuid', 'exists:events,id'],
+            'news_id' => ['nullable', 'required_if:type,NEWS', 'uuid', 'exists:news,id'],
+            'event_id' => ['nullable', 'required_if:type,EVENT', 'uuid', 'exists:events,id'],
+            // Un sondage n'existe que dans son église : la notification vise cette église.
+            'poll_id' => ['nullable', 'required_if:type,POLL', 'uuid',
+                Rule::exists('polls', 'id')->where('church_id', $church)],
             'daily_verse_id' => ['nullable', 'uuid', 'exists:daily_verses,id'],
             'daily_meditation_id' => ['nullable', 'uuid', 'exists:daily_meditations,id'],
-            'audience' => ['sometimes', Rule::in(PushNotification::AUDIENCES)],
+            'audience' => [$type === 'POLL' && ! $stored ? 'required' : 'sometimes',
+                Rule::in($type === 'POLL' ? ['CHURCH'] : PushNotification::AUDIENCES)],
+            'expires_at' => ['nullable', 'date'],
             'district_id' => $this->target($audience, 'DISTRICT', ['exists:districts,id'], $model !== null),
             'church_id' => $this->target($audience, 'CHURCH', ['exists:churches,id'], $model !== null),
             'status' => ['sometimes', Rule::in(PushNotification::STATUSES)],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function messages(): array
+    {
+        return [
+            'poll_id.exists' => 'Choisissez un sondage de l’église destinataire.',
+            'audience.in' => 'Une notification de sondage s’adresse à l’église du sondage.',
         ];
     }
 

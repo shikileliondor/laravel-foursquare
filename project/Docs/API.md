@@ -65,7 +65,7 @@ Les erreurs de validation renvoient `422` avec `error.code = VALIDATION_ERROR` e
 | GET     | `/districts`              | `per_page`                                                                |
 | GET     | `/churches`               | `search`, `district_id`, `commune`, `per_page`                            |
 | GET     | `/churches/{slug}`        | —                                                                         |
-| GET     | `/notifications`          | `for_church_id`, `per_page` — historique des notifications envoyées       |
+| GET     | `/notifications`          | `for_church_id`, `per_page` — historique des notifications encore utiles (voir `expires_at`) |
 | POST    | `/events/{slug}/register` | inscription sans compte (voir plus bas)                                   |
 | POST    | `/devices`                | enregistrement FCM                                                        |
 
