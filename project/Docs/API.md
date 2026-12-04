@@ -55,19 +55,19 @@ Les erreurs de validation renvoient `422` avec `error.code = VALIDATION_ERROR` e
 
 ## Endpoints publics
 
-| Méthode | Endpoint                  | Filtres                                                                   |
-| ------- | ------------------------- | ------------------------------------------------------------------------- |
-| GET     | `/home`                   | —                                                                         |
-| GET     | `/news`                   | `search`, `scope`, `district_id`, `church_id`, `per_page`                 |
-| GET     | `/news/{slug}`            | —                                                                         |
-| GET     | `/events`                 | `search`, `status` (`upcoming` / `ongoing` / `past`), `scope`, `per_page` |
-| GET     | `/events/{slug}`          | —                                                                         |
-| GET     | `/districts`              | `per_page`                                                                |
-| GET     | `/churches`               | `search`, `district_id`, `commune`, `per_page`                            |
-| GET     | `/churches/{slug}`        | —                                                                         |
+| Méthode | Endpoint                  | Filtres                                                                                      |
+| ------- | ------------------------- | -------------------------------------------------------------------------------------------- |
+| GET     | `/home`                   | —                                                                                            |
+| GET     | `/news`                   | `search`, `scope`, `district_id`, `church_id`, `per_page`                                    |
+| GET     | `/news/{slug}`            | —                                                                                            |
+| GET     | `/events`                 | `search`, `status` (`upcoming` / `ongoing` / `past`), `scope`, `per_page`                    |
+| GET     | `/events/{slug}`          | —                                                                                            |
+| GET     | `/districts`              | `per_page`                                                                                   |
+| GET     | `/churches`               | `search`, `district_id`, `commune`, `per_page`                                               |
+| GET     | `/churches/{slug}`        | —                                                                                            |
 | GET     | `/notifications`          | `for_church_id`, `per_page` — historique des notifications encore utiles (voir `expires_at`) |
-| POST    | `/events/{slug}/register` | inscription sans compte (voir plus bas)                                   |
-| POST    | `/devices`                | enregistrement FCM                                                        |
+| POST    | `/events/{slug}/register` | inscription sans compte (voir plus bas)                                                      |
+| POST    | `/devices`                | enregistrement FCM                                                                           |
 
 **Église de référence** : `for_church_id` (accepté par `/home`, `/news`, `/events`, `/notifications`)
 renvoie le national, le district de l'église et l'église elle-même. Sans église choisie, `/home`

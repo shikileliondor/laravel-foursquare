@@ -49,14 +49,14 @@ Sans église de référence, ou avec une autre église, ces raccourcis restent m
 
 Champs utiles :
 
-| Champ | Usage |
-|---|---|
-| `registration_enabled` | `false` : aucun bloc inscription |
-| `registration_open` | `true` : bouton « S'inscrire » actif. `false` avec `registration_enabled` à `true` : afficher « Inscriptions clôturées » ou « Complet » |
-| `registration_deadline` | ISO ou `null` : afficher « Inscriptions jusqu'au … » |
-| `registration_capacity` / `registration_places_remaining` | `null` : illimité. Sinon, afficher « X places restantes » |
-| `registration_fields` | champs personnalisés (voir plus bas) |
-| `registration_form_version` | à recopier tel quel dans l'envoi |
+| Champ                                                     | Usage                                                                                                                                   |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `registration_enabled`                                    | `false` : aucun bloc inscription                                                                                                        |
+| `registration_open`                                       | `true` : bouton « S'inscrire » actif. `false` avec `registration_enabled` à `true` : afficher « Inscriptions clôturées » ou « Complet » |
+| `registration_deadline`                                   | ISO ou `null` : afficher « Inscriptions jusqu'au … »                                                                                    |
+| `registration_capacity` / `registration_places_remaining` | `null` : illimité. Sinon, afficher « X places restantes »                                                                               |
+| `registration_fields`                                     | champs personnalisés (voir plus bas)                                                                                                    |
+| `registration_form_version`                               | à recopier tel quel dans l'envoi                                                                                                        |
 
 **Formulaire.** Champs standards :
 
@@ -84,12 +84,12 @@ Ajoute ensuite chaque champ de `registration_fields` (`id`, `label`, `type`, `re
 
 ```json
 {
-  "full_name": "Awa Koné",
-  "phone": "+2250700000000",
-  "email": null,
-  "church_id": "uuid-ou-absent",
-  "registration_form_version": "<copié du détail>",
-  "answers": { "<uuid-du-champ>": "valeur", "<uuid-booléen>": true }
+    "full_name": "Awa Koné",
+    "phone": "+2250700000000",
+    "email": null,
+    "church_id": "uuid-ou-absent",
+    "registration_form_version": "<copié du détail>",
+    "answers": { "<uuid-du-champ>": "valeur", "<uuid-booléen>": true }
 }
 ```
 
@@ -143,14 +143,26 @@ Ajoute ensuite chaque champ de `registration_fields` (`id`, `label`, `type`, `re
 
 ```json
 {
-  "id": "uuid", "title": "…", "description": "…ou null",
-  "is_open": true, "opens_at": "…", "closes_at": "…",
-  "question_version": "<64 caractères hexadécimaux>",
-  "questions": [
-    { "label": "Votre tranche d'âge ?", "type": "single", "choices": ["18-25", "26-40", "41+"] },
-    { "label": "Activités souhaitées", "type": "multiple", "choices": ["Chorale", "Jeunesse", "Évangélisation"] }
-  ],
-  "results_available": false
+    "id": "uuid",
+    "title": "…",
+    "description": "…ou null",
+    "is_open": true,
+    "opens_at": "…",
+    "closes_at": "…",
+    "question_version": "<64 caractères hexadécimaux>",
+    "questions": [
+        {
+            "label": "Votre tranche d'âge ?",
+            "type": "single",
+            "choices": ["18-25", "26-40", "41+"]
+        },
+        {
+            "label": "Activités souhaitées",
+            "type": "multiple",
+            "choices": ["Chorale", "Jeunesse", "Évangélisation"]
+        }
+    ],
+    "results_available": false
 }
 ```
 
@@ -167,9 +179,9 @@ Ajoute ensuite chaque champ de `registration_fields` (`id`, `label`, `type`, `re
 
 ```json
 {
-  "installation_id": "uuid",
-  "question_version": "<copié du détail>",
-  "answers": [[0], [0, 2]]
+    "installation_id": "uuid",
+    "question_version": "<copié du détail>",
+    "answers": [[0], [0, 2]]
 }
 ```
 
@@ -184,7 +196,15 @@ Ajoute ensuite chaque champ de `registration_fields` (`id`, `label`, `type`, `re
 **Résultats :** si `results_available` vaut `true` (sondage clôturé et résultats publiés par l'église), lis `GET /polls/{id}/results` :
 
 ```json
-{ "total": 42, "questions": [ { "label": "…", "choices": [ { "label": "…", "votes": 10, "percentage": 23.8 } ] } ] }
+{
+    "total": 42,
+    "questions": [
+        {
+            "label": "…",
+            "choices": [{ "label": "…", "votes": 10, "percentage": 23.8 }]
+        }
+    ]
+}
 ```
 
 - Affiche des barres horizontales avec le pourcentage et le nombre de votes, plus le nombre total de participants.
@@ -209,10 +229,10 @@ Ajoute ensuite chaque champ de `registration_fields` (`id`, `label`, `type`, `re
 - **Programme** et **Supports de cours** sont des sections **repliables**.
 - `sessions` : liste d'événements de l'église, au même format que `/events`. Chaque séance ouvre la fiche événement existante, qui permet de s'inscrire avec le flux du §1.
 - `documents` : `[ { id, title, file_size, display_order, url } ]`, triés par `display_order`.
-  - Affiche le titre et la taille lisible (Ko ou Mo).
-  - Un toucher ouvre `url` dans un lecteur PDF intégré, avec une option de téléchargement ou de partage.
-  - Les fichiers peuvent atteindre 15 Mio : affiche une progression et gère l'échec réseau avec un bouton « Réessayer ».
-  - L'URL est publique : n'ajoute aucun en-tête d'authentification.
+    - Affiche le titre et la taille lisible (Ko ou Mo).
+    - Un toucher ouvre `url` dans un lecteur PDF intégré, avec une option de téléchargement ou de partage.
+    - Les fichiers peuvent atteindre 15 Mio : affiche une progression et gère l'échec réseau avec un bouton « Réessayer ».
+    - L'URL est publique : n'ajoute aucun en-tête d'authentification.
 
 ---
 
@@ -220,11 +240,11 @@ Ajoute ensuite chaque champ de `registration_fields` (`id`, `label`, `type`, `re
 
 **Ouvrir le bon écran.** Le `data` FCM et `GET /notifications` portent `type` et l'identifiant lié. Au toucher, que l'app soit ouverte, en arrière-plan ou fermée :
 
-| `type` | Champ | Écran |
-|---|---|---|
-| `POLL` (nouveau) | `poll_id` | détail du sondage (`GET /polls/{id}`) |
-| `EVENT` | `event_id` | fiche événement, avec l'inscription du §1 |
-| `NEWS` | `news_id` | fiche actualité |
+| `type`           | Champ      | Écran                                     |
+| ---------------- | ---------- | ----------------------------------------- |
+| `POLL` (nouveau) | `poll_id`  | détail du sondage (`GET /polls/{id}`)     |
+| `EVENT`          | `event_id` | fiche événement, avec l'inscription du §1 |
+| `NEWS`           | `news_id`  | fiche actualité                           |
 
 Si le contenu renvoie `404` (retiré, sondage clôturé…), afficher « Ce contenu n'est plus disponible » au lieu d'un écran vide.
 
@@ -259,9 +279,9 @@ Une notification déjà affichée dans la barre du téléphone ne peut pas être
 - Chaque écran gère le chargement, la liste vide, l'erreur réseau et le `null`.
 - Les cases de consentement ne sont jamais précochées.
 - Les tests ou l'analyse statique déjà présents dans l'app passent. Ajoute des tests unitaires pour :
-  - la construction de `answers` des sondages ;
-  - la construction de `answers` des inscriptions ;
-  - le découpage d'une année en pages et en jours du calendrier.
+    - la construction de `answers` des sondages ;
+    - la construction de `answers` des inscriptions ;
+    - le découpage d'une année en pages et en jours du calendrier.
 
 ## Livraison
 
