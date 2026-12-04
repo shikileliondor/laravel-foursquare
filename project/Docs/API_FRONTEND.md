@@ -68,6 +68,8 @@ Le champ `daily_verse` de `/home` est national et ne dépend jamais de `for_chur
 
 **Historique limité dans le temps.** `GET /notifications` ne renvoie que les notifications encore utiles : elles disparaissent à leur date `expires_at` choisie dans le panel, à la fin de l’événement lié, à la clôture du sondage lié, quand l’actualité liée n’est plus publiée, et 7 jours après l’envoi pour le verset et la méditation du jour. Chaque élément expose `expires_at` (ISO 8601 ou `null`) : si l’application garde des copies locales, elle les retire après cette date et resynchronise sa liste avec l’API, qui reste la référence (une actualité dépubliée n’a pas de date connue d’avance).
 
+Chaque image (`cover`, `image`…) fournit `url` (1600 px au plus) et `thumb_url` (miniature WebP de 600 px) : utiliser `thumb_url` dans les listes et cartes, `url` en plein écran. Les lectures publiques peuvent avoir jusqu’à 60 s de retard (cache serveur et cache de l’hébergeur).
+
 Afficher les états de chargement, les listes vides et `error.message`. Gérer `401` comme une déconnexion admin, `404` comme un contenu introuvable et `422` avec `error.fields`. Les champs optionnels peuvent être `null` : ne pas inventer de contenu. Pour les autres détails, voir [API.md](API.md).
 
 ## Inscriptions, calendrier, sondages et formations REVAPP

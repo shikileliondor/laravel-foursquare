@@ -75,3 +75,7 @@ Pour une mise à jour, refaire les étapes 1 à 5. Ne pas lancer `migrate:fresh`
     La commande n'écrit rien en base et se termine en erreur si rien n'est livré. « FCM non configuré » renvoie à l'étape 1.
 
 Le seul secret GitHub nécessaire au transfert est `FTP_PASSWORD` (environnement `production`) : le mot de passe du compte FTP `ajoutapifoursquare@studiobeyam.net`. Le secret `FTP_SERVER_DIR` n'est plus utilisé. Le secret `PRODUCTION_ENV` n'est pas copié dans le ZIP : `.env` reste à gérer sur le serveur.
+
+## Mise à jour du 4 décembre 2026
+
+Après extraction : `php artisan migrate --force`, puis `php artisan foursquare:optimize-media` (réduit les images existantes et crée leurs miniatures ; relançable sans risque), puis `php artisan optimize`.

@@ -20,6 +20,7 @@ class MediaResource extends JsonResource
             'id' => $this->id,
             'original_name' => $this->original_name,
             'url' => $this->url(),
+            'thumb_url' => $this->thumbUrl(),
             'mime_type' => $this->mime_type,
             'width' => $this->width,
             'height' => $this->height,

@@ -37,7 +37,7 @@ class CachePublicResponse
         }
 
         if (is_array($cached) && ($cached['version'] ?? null) === $version && is_string($cached['body'] ?? null)) {
-            return new JsonResponse($cached['body'], 200, ['X-Cache' => 'HIT'], json: true);
+            return self::shareable(new JsonResponse($cached['body'], 200, ['X-Cache' => 'HIT'], json: true));
         }
 
         $response = $next($request);
@@ -47,10 +47,23 @@ class CachePublicResponse
             try {
                 $store->put($key, ['version' => $version, 'body' => $body], PublicCache::ttl());
                 $response->headers->set('X-Cache', 'MISS');
+                self::shareable($response);
             } catch (Throwable $e) {
                 report($e);
             }
         }
+
+        return $response;
+    }
+
+    /**
+     * Le cache de l'hébergeur (Varnish chez LWS) peut alors répondre sans
+     * lancer PHP. Une modification met au plus PublicCache::ttl() à paraître.
+     */
+    private static function shareable(Response $response): Response
+    {
+        $response->setPublic();
+        $response->setMaxAge(PublicCache::ttl());
 
         return $response;
     }

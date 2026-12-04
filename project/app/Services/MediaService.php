@@ -9,6 +9,8 @@ use Illuminate\Support\Str;
 
 class MediaService
 {
+    public function __construct(private readonly MediaOptimizer $optimizer) {}
+
     /**
      * Single point of storage: swap the disk in config/media.php to move to S3.
      */
@@ -22,7 +24,7 @@ class MediaService
 
         [$width, $height] = @getimagesize($file->getRealPath() ?: '') ?: [null, null];
 
-        return Media::create([
+        $media = Media::create([
             'original_name' => Str::limit($file->getClientOriginalName(), 200, ''),
             'stored_name' => $storedName,
             'path' => $path,
@@ -32,11 +34,15 @@ class MediaService
             'height' => $height,
             'uploaded_by' => $userId,
         ]);
+
+        $this->optimizer->optimize($media);
+
+        return $media;
     }
 
     public function delete(Media $media): void
     {
-        Storage::disk(config('media.disk'))->delete($media->path);
+        Storage::disk(config('media.disk'))->delete(array_filter([$media->path, $media->thumb_path]));
         $media->delete();
     }
 }

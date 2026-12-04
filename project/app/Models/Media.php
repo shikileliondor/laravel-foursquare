@@ -15,7 +15,7 @@ class Media extends Model
     protected $table = 'media';
 
     protected $fillable = [
-        'original_name', 'stored_name', 'path', 'mime_type', 'file_size', 'width', 'height', 'uploaded_by',
+        'original_name', 'stored_name', 'path', 'thumb_path', 'mime_type', 'file_size', 'width', 'height', 'uploaded_by',
     ];
 
     /** @var array<string, string> */
@@ -27,16 +27,29 @@ class Media extends Model
 
     public function url(): string
     {
+        return $this->fileUrl($this->path);
+    }
+
+    /**
+     * Miniature WebP pour les listes ; l'original tant qu'elle n'existe pas.
+     */
+    public function thumbUrl(): string
+    {
+        return $this->thumb_path ? $this->fileUrl($this->thumb_path, thumb: true) : $this->url();
+    }
+
+    private function fileUrl(string $path, bool $thumb = false): string
+    {
         $disk = config('media.disk', 'public');
 
         if (config('media.direct_urls') && $disk === 'public') {
-            return Storage::disk($disk)->url($this->path);
+            return Storage::disk($disk)->url($path);
         }
 
         try {
-            return route('v1.media.file', ['media' => $this->id]);
+            return route('v1.media.file', array_filter(['media' => $this->id, 'variant' => $thumb ? 'thumb' : null]));
         } catch (UrlGenerationException) {
-            return Storage::disk(config('media.disk', 'public'))->url($this->path);
+            return Storage::disk($disk)->url($path);
         }
     }
 }
