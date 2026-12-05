@@ -3515,6 +3515,19 @@
                             wide: true,
                             hint: 'Adresse https du paiement Wave, ex. https://pay.wave.com/m/…. Vide : pas de bouton « Faire un don ».',
                         },
+                        { section: 'Application REVAPP', pilotOnly: true },
+                        {
+                            name: 'show_polls',
+                            label: 'Afficher les sondages dans l’application',
+                            type: 'checkbox',
+                            pilotOnly: true,
+                        },
+                        {
+                            name: 'show_courses',
+                            label: 'Afficher les formations bibliques dans l’application',
+                            type: 'checkbox',
+                            pilotOnly: true,
+                        },
                     ],
                 },
                 districts: {
@@ -5303,8 +5316,11 @@
                         );
                     }
                 }
+                // pilotOnly : réservé à l'église pilote REVAPP ; masqué, le
+                // champ n'est pas envoyé (pas d'effacement comme showIf).
                 const visible = (f) =>
                     (!f.superAdmin || me?.role === 'SUPER_ADMIN') &&
+                    (!f.pilotOnly || values.is_revapp_pilot === true) &&
                     (!f.showIf || f.showIf(values));
                 const title = isNew
                     ? res.newLabel || 'Nouveau — ' + res.label

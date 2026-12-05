@@ -8,6 +8,7 @@ use App\Models\Event;
 use App\Models\EventCategory;
 use App\Models\Poll;
 use App\Models\User;
+use App\Support\Perimeter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -279,4 +280,18 @@ it('shows only the newest active poll on the pilot home and refreshes its cached
 
     $this->patchJson($admin, ['show_polls' => true])->assertOk();
     $this->getJson($home)->assertOk()->assertJsonPath('data.active_poll.id', $newest->id);
+});
+
+it('opens the polls and courses menus only to admins who manage the pilot church', function () {
+    $modules = fn (array $attributes) => Perimeter::modules(User::factory()->create($attributes + ['status' => 'ACTIVE']));
+
+    expect($modules(['role' => 'CHURCH_ADMIN', 'church_id' => $this->church->id]))->toContain('polls', 'courses')
+        ->and($modules(['role' => 'DISTRICT_ADMIN', 'district_id' => $this->church->district_id]))->toContain('polls', 'courses')
+        ->and($modules(['role' => 'NATIONAL_ADMIN']))->toContain('polls', 'courses')
+        ->and($modules(['role' => 'CHURCH_ADMIN', 'church_id' => $this->otherChurch->id]))->not->toContain('polls')->not->toContain('courses')
+        ->and($modules(['role' => 'DISTRICT_ADMIN', 'district_id' => District::create(['name' => 'Nord'])->id]))->not->toContain('polls');
+
+    $this->church->update(['slug' => 'autre-slug']);
+    expect($modules(['role' => 'SUPER_ADMIN']))->not->toContain('polls')->not->toContain('courses')
+        ->toContain('dashboard', 'churches', 'settings');
 });

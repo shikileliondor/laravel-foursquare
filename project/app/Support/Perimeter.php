@@ -113,7 +113,13 @@ final class Perimeter
             return [];
         }
 
-        $modules = ['dashboard', 'news', 'events', 'polls', 'courses', 'notifications', 'media', 'churches'];
+        $modules = ['dashboard', 'news', 'events', 'notifications', 'media', 'churches'];
+
+        // Sondages et formations n'existent que pour l'église pilote REVAPP :
+        // le menu n'apparaît qu'aux administrateurs qui peuvent la gérer.
+        if (Church::query()->manageableBy($user)->revappPilot()->exists()) {
+            array_push($modules, 'polls', 'courses');
+        }
 
         if ((new EventRegistrationPolicy)->viewAny($user)) {
             $modules[] = 'registrations';
