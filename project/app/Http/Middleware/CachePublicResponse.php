@@ -18,8 +18,9 @@ class CachePublicResponse
 {
     public function handle(Request $request, Closure $next): Response
     {
-        // Les recherches libres varient trop pour qu'un cache serve.
-        if (! $request->isMethod('GET') || $request->filled('search')) {
+        // Les recherches libres et les listes d'identifiants (une par
+        // téléphone) varient trop pour qu'un cache serve.
+        if (! $request->isMethod('GET') || $request->filled('search') || $request->has('ids')) {
             return $next($request);
         }
 

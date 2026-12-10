@@ -2,6 +2,7 @@
 
 use App\Models\Church;
 use App\Models\District;
+use App\Models\Media;
 use App\Models\News;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
@@ -154,6 +155,38 @@ it('creates a church attached directly to a district', function () {
         ->assertCreated()
         ->assertJsonPath('data.district_id', $district->id)
         ->assertJsonPath('data.district.name', 'Abidjan Sud');
+});
+
+it('saves and clears the pastor photo and the assistant pastor of a church', function () {
+    $district = District::create(['name' => 'Abidjan Sud']);
+    $church = Church::create(['district_id' => $district->id, 'name' => 'Église Yopougon']);
+    $media = fn (string $name) => Media::create([
+        'original_name' => $name, 'stored_name' => $name, 'path' => "media/{$name}",
+        'mime_type' => 'image/jpeg', 'file_size' => 11,
+    ]);
+    [$pastor, $assistant] = [$media('pasteur.jpg'), $media('adjoint.jpg')];
+
+    $this->actingAs($this->admin, 'sanctum')
+        ->patchJson("/api/v1/admin/churches/{$church->id}", [
+            'pastor_photo_media_id' => $pastor->id,
+            'assistant_pastor_name' => 'Pasteur Yao',
+            'assistant_pastor_photo_media_id' => $assistant->id,
+        ])
+        ->assertOk()
+        ->assertJsonPath('data.pastor_photo.id', $pastor->id)
+        ->assertJsonPath('data.assistant_pastor_name', 'Pasteur Yao')
+        ->assertJsonPath('data.assistant_pastor_photo.id', $assistant->id);
+
+    $this->actingAs($this->admin, 'sanctum')
+        ->patchJson("/api/v1/admin/churches/{$church->id}", [
+            'pastor_photo_media_id' => null,
+            'assistant_pastor_name' => null,
+            'assistant_pastor_photo_media_id' => null,
+        ])
+        ->assertOk()
+        ->assertJsonPath('data.pastor_photo', null)
+        ->assertJsonPath('data.assistant_pastor_name', null)
+        ->assertJsonPath('data.assistant_pastor_photo', null);
 });
 
 it('refuses to delete a district that still has churches', function () {

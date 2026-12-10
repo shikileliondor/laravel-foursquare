@@ -58,7 +58,7 @@ class HomeController extends ApiController
             'daily_meditation' => ($meditation = DailyMeditation::query()->with('image')->whereDate('publication_date', today())->first())
                 ? DailyMeditationResource::make($meditation)->resolve()
                 : null,
-            'church' => $church ? ChurchResource::make($church->load(['district', 'image']))->resolve() : null,
+            'church' => $church ? ChurchResource::make($church->load(['district', 'image', 'pastorPhoto', 'assistantPastorPhoto']))->resolve() : null,
             'launch_church' => $this->launchChurch(),
             'active_poll' => $activePoll ? [
                 'id' => $activePoll->id,
@@ -86,7 +86,7 @@ class HomeController extends ApiController
     private function launchChurch(): ?array
     {
         $id = Setting::read('launch_church_id');
-        $church = $id ? Church::query()->active()->with(['district', 'image'])->find($id) : null;
+        $church = $id ? Church::query()->active()->with(['district', 'image', 'pastorPhoto', 'assistantPastorPhoto'])->find($id) : null;
 
         return $church ? ChurchResource::make($church)->resolve() : null;
     }

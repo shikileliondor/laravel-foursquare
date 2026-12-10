@@ -73,6 +73,14 @@ class PushNotification extends Model
     }
 
     /**
+     * @return BelongsTo<DailyMeditation, $this>
+     */
+    public function dailyMeditation(): BelongsTo
+    {
+        return $this->belongsTo(DailyMeditation::class);
+    }
+
+    /**
      * @return BelongsTo<Event, $this>
      */
     public function event(): BelongsTo
@@ -91,8 +99,9 @@ class PushNotification extends Model
     /**
      * Ce que l'application garde dans son historique : une notification
      * disparaît à sa date d'expiration, avec la fin de l'événement ou du
-     * sondage lié, quand son actualité n'est plus publiée, ou après quelques
-     * jours pour le verset et la méditation du jour. Le panel la garde.
+     * sondage lié, quand son actualité n'est plus publiée, quand son contenu
+     * est supprimé, ou après quelques jours pour le verset et la méditation
+     * du jour. Le panel la garde.
      *
      * @param  Builder<static>  $query
      * @return Builder<static>
@@ -111,8 +120,10 @@ class PushNotification extends Model
                     ->whereHas('event', fn (Builder $event) => $event->published()->where('end_at', '>', $now)))
                 ->orWhere(fn (Builder $q) => $q->where('type', 'POLL')
                     ->whereHas('poll', fn (Builder $poll) => $poll->where('status', 'PUBLISHED')->where('closes_at', '>', $now)))
-                ->orWhere(fn (Builder $q) => $q->whereIn('type', ['DAILY_VERSE', 'DAILY_MEDITATION'])
-                    ->where('sent_at', '>', $now->copy()->subDays(self::DAILY_HISTORY_DAYS))));
+                ->orWhere(fn (Builder $q) => $q->where('sent_at', '>', $now->copy()->subDays(self::DAILY_HISTORY_DAYS))
+                    ->where(fn (Builder $q) => $q
+                        ->where(fn (Builder $q) => $q->where('type', 'DAILY_VERSE')->whereHas('dailyVerse'))
+                        ->orWhere(fn (Builder $q) => $q->where('type', 'DAILY_MEDITATION')->whereHas('dailyMeditation')))));
     }
 
     /**

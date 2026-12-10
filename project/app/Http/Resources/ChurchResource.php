@@ -28,6 +28,12 @@ class ChurchResource extends JsonResource
             'slug' => $this->slug,
             'code' => $this->code,
             'pastor_name' => $this->pastor_name,
+            // Toujours présents, à null quand rien n'est renseigné.
+            'pastor_photo_media_id' => $this->pastor_photo_media_id,
+            'pastor_photo' => MediaResource::make($this->pastorPhoto),
+            'assistant_pastor_name' => $this->assistant_pastor_name,
+            'assistant_pastor_photo_media_id' => $this->assistant_pastor_photo_media_id,
+            'assistant_pastor_photo' => MediaResource::make($this->assistantPastorPhoto),
             'address' => $this->address,
             'city' => $this->city,
             'commune' => $this->commune,

@@ -25,6 +25,7 @@ class StoreNewsRequest extends FormRequest
             'category_id' => ['nullable', 'uuid', 'exists:news_categories,id'],
             'priority' => ['sometimes', Rule::in(News::PRIORITIES)],
             'is_featured' => ['boolean'],
+            'notify_subscribers' => ['sometimes', 'boolean'],
             'status' => ['sometimes', Rule::in(News::STATUSES)],
             'published_at' => ['nullable', 'date'],
         ], $this->scopeRules(required: true));

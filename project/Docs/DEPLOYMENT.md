@@ -79,3 +79,7 @@ Le seul secret GitHub nécessaire au transfert est `FTP_PASSWORD` (environnement
 ## Mise à jour du 4 décembre 2026
 
 Après extraction : `php artisan migrate --force`, puis `php artisan foursquare:optimize-media` (réduit les images existantes et crée leurs miniatures ; relançable sans risque), puis `php artisan optimize`.
+
+## Mise à jour du 10 décembre 2026
+
+Après extraction : `php artisan migrate --force` (case « Prévenir les fidèles » des actualités et événements), puis `php artisan optimize`. Les actualités programmées ne partent en notification à leur date que si la tâche cron `php artisan schedule:run` tourne chaque minute.

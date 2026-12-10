@@ -27,13 +27,15 @@ class News extends Model
     protected $fillable = [
         'title', 'slug', 'excerpt', 'content', 'cover_media_id', 'scope_type',
         'district_id', 'church_id', 'category_id', 'priority', 'is_featured',
-        'status', 'published_at', 'created_by',
+        'status', 'published_at', 'created_by', 'notify_subscribers',
     ];
 
     /** @var array<string, string> */
     protected $casts = [
         'is_featured' => 'boolean',
         'published_at' => 'datetime',
+        'notify_subscribers' => 'boolean',
+        'notified_at' => 'datetime',
     ];
 
     /**

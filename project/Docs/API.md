@@ -69,6 +69,9 @@ Les erreurs de validation renvoient `422` avec `error.code = VALIDATION_ERROR` e
 | POST    | `/events/{slug}/register` | inscription sans compte (voir plus bas)                                                      |
 | POST    | `/devices`                | enregistrement FCM                                                                           |
 
+**Vérification des copies locales** : `GET /notifications?ids=uuid1,uuid2` (100 au plus) ne renvoie
+que celles encore visibles ; l'application efface les autres. Ces réponses ne passent pas par le cache.
+
 **Église de référence** : `for_church_id` (accepté par `/home`, `/news`, `/events`, `/notifications`)
 renvoie le national, le district de l'église et l'église elle-même. Sans église choisie, `/home`
 ne montre que le national. Filtres de l'application : Toutes = `for_church_id`, National =
@@ -95,6 +98,11 @@ le nombre d'églises actives du district.
 Hiérarchie : Foursquare Côte d'Ivoire → districts → églises. Chaque église porte `district_id` et,
 sur les routes églises, l'objet `district`. Le niveau Zone n'existe plus (route `/zones` et filtres
 `zone_id` retirés).
+
+Responsables d'une église : `pastor_name`, `pastor_photo`, `assistant_pastor_name` et
+`assistant_pastor_photo` sont toujours présents, à `null` quand ils ne sont pas renseignés. Les photos
+sont des objets média (`url`, `thumb_url`…) ; l'admin les envoie via `pastor_photo_media_id` et
+`assistant_pastor_photo_media_id`.
 `/home` renvoie en un appel `banners`, `featured_news`, `featured_news_item`, `featured_event`, `latest_news`, `upcoming_events`.
 `featured_news` est une liste d'actualites a la une, triee de la plus recente a la plus ancienne, prevue pour alimenter une section defilante. `featured_news_item` reprend le premier element pour les anciens clients qui attendent une seule actualite.
 

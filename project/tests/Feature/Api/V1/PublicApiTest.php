@@ -214,6 +214,22 @@ it('shows a church without leaking a personal number', function () {
         ->assertJsonMissingPath('data.pastor_phone');
 });
 
+it('always returns the pastor photo and assistant pastor keys, null when empty', function () {
+    [, $church] = structure();
+
+    $this->getJson("/api/v1/churches/{$church->slug}")
+        ->assertOk()
+        ->assertJsonPath('data.pastor_photo', null)
+        ->assertJsonPath('data.assistant_pastor_name', null)
+        ->assertJsonPath('data.assistant_pastor_photo', null);
+
+    $this->getJson('/api/v1/churches')
+        ->assertOk()
+        ->assertJsonPath('data.0.pastor_photo', null)
+        ->assertJsonPath('data.0.assistant_pastor_name', null)
+        ->assertJsonPath('data.0.assistant_pastor_photo', null);
+});
+
 it('registers a device once per token', function () {
     $payload = ['fcm_token' => 'token-123', 'platform' => 'android', 'app_version' => '1.0.0'];
 

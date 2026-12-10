@@ -22,7 +22,7 @@ class ChurchController extends ApiController
         $churches = Church::query()
             ->manageableBy($request->user())
             ->when($request->boolean('revapp_pilot'), fn ($query) => $query->revappPilot())
-            ->with(['district', 'image'])
+            ->with(['district', 'image', 'pastorPhoto', 'assistantPastorPhoto'])
             ->search($request->string('search')->toString())
             ->when($request->filled('district_id'), fn ($q) => $q->where('district_id', $request->string('district_id')->toString()))
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')->toString()))
@@ -42,12 +42,12 @@ class ChurchController extends ApiController
 
         AuditLog::record('created', $church);
 
-        return ApiResponse::ok(ChurchResource::make($church->load(['district', 'image'])), 201);
+        return ApiResponse::ok(ChurchResource::make($church->load(['district', 'image', 'pastorPhoto', 'assistantPastorPhoto'])), 201);
     }
 
     public function show(string $id): JsonResponse
     {
-        $church = Church::with(['district', 'image'])->findOrFail($id);
+        $church = Church::with(['district', 'image', 'pastorPhoto', 'assistantPastorPhoto'])->findOrFail($id);
 
         Gate::authorize('view', $church);
 
@@ -65,7 +65,7 @@ class ChurchController extends ApiController
 
         AuditLog::record('updated', $church);
 
-        return ApiResponse::ok(ChurchResource::make($church->fresh(['district', 'image'])));
+        return ApiResponse::ok(ChurchResource::make($church->fresh(['district', 'image', 'pastorPhoto', 'assistantPastorPhoto'])));
     }
 
     public function destroy(string $id): JsonResponse

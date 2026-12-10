@@ -1,6 +1,7 @@
 <?php
 
 use App\Console\Commands\PruneCourseDocuments;
+use App\Console\Commands\PublishContentNotifications;
 use App\Console\Commands\PublishDailyMeditation;
 use App\Console\Commands\PublishDailyVerse;
 use App\Console\Commands\ReclaimStuckNotifications;
@@ -21,6 +22,12 @@ Schedule::command(PruneCourseDocuments::class)->daily()->withoutOverlapping();
 Schedule::command(ReclaimStuckNotifications::class)
     ->everyFifteenMinutes()
     ->description('Release push notifications stuck in PENDING or PROCESSING');
+
+// Actualités programmées arrivées à leur date (case « Prévenir les fidèles »).
+Schedule::command(PublishContentNotifications::class)
+    ->everyMinute()
+    ->withoutOverlapping()
+    ->description('Send the notifications of news and events that became visible');
 
 Schedule::command(PublishDailyVerse::class)
     ->dailyAt('07:00')

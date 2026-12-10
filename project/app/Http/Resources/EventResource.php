@@ -56,6 +56,8 @@ class EventResource extends JsonResource
             'priority' => $this->priority,
             'is_featured' => $this->is_featured,
             'status' => $this->status,
+            'notify_subscribers' => $this->when($admin, $this->notify_subscribers),
+            'notified_at' => $this->when($admin, fn () => $this->notified_at?->toIso8601String()),
             'registration_enabled' => (bool) $this->registration_enabled,
             'registration_open' => $this->registrationOpen() && $places !== 0,
             'registration_deadline' => $this->registration_deadline?->toIso8601String(),

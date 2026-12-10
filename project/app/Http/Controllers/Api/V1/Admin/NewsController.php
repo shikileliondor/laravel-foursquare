@@ -8,6 +8,7 @@ use App\Http\Requests\Api\UpdateNewsRequest;
 use App\Http\Resources\NewsResource;
 use App\Models\AuditLog;
 use App\Models\News;
+use App\Services\ContentPushPublisher;
 use App\Services\HtmlSanitizer;
 use App\Support\ApiResponse;
 use App\Support\Perimeter;
@@ -19,6 +20,8 @@ class NewsController extends ApiController
 {
     /** @var list<string> */
     private const WITH = ['cover', 'category', 'district', 'church'];
+
+    public function __construct(private readonly ContentPushPublisher $pushes) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -46,8 +49,9 @@ class NewsController extends ApiController
         $news = News::create($this->payload(Perimeter::onlyTargetOf($data['scope_type'], $data), $request));
 
         AuditLog::record('created', $news);
+        $this->pushes->publishIfDue($news);
 
-        return ApiResponse::ok(NewsResource::make($news->load(self::WITH)), 201);
+        return ApiResponse::ok(NewsResource::make($news->fresh(self::WITH)), 201);
     }
 
     public function show(string $id): JsonResponse
@@ -70,6 +74,7 @@ class NewsController extends ApiController
         $news->update($this->payload($data, $request));
 
         AuditLog::record('updated', $news);
+        $this->pushes->publishIfDue($news);
 
         return ApiResponse::ok(NewsResource::make($news->fresh(self::WITH)));
     }

@@ -2446,6 +2446,7 @@
                         scope_type: 'NATIONAL',
                         priority: 'NORMAL',
                         status: 'PUBLISHED',
+                        notify_subscribers: true,
                     },
                     columns: [
                         ['cover.url', '', 'thumb'],
@@ -2515,6 +2516,13 @@
                             name: 'is_featured',
                             label: 'Mettre à la une',
                             type: 'checkbox',
+                        },
+                        {
+                            name: 'notify_subscribers',
+                            label: 'Prévenir les fidèles par notification',
+                            type: 'checkbox',
+                            showIf: (v) => !v.notified_at,
+                            hint: 'Envoyée une seule fois, à la publication ou à la date prévue, à l’audience de l’actualité.',
                         },
                     ],
                 },
@@ -2797,6 +2805,7 @@
                     description:
                         'Les événements affichés dans l’application, avec inscriptions possibles.',
                     search: true,
+                    defaults: { notify_subscribers: true },
                     columns: [
                         ['cover.url', '', 'thumb'],
                         ['title', 'Titre', 'title'],
@@ -2887,6 +2896,13 @@
                             name: 'is_featured',
                             label: 'Mettre à la une',
                             type: 'checkbox',
+                        },
+                        {
+                            name: 'notify_subscribers',
+                            label: 'Prévenir les fidèles par notification',
+                            type: 'checkbox',
+                            showIf: (v) => !v.notified_at,
+                            hint: 'Envoyée une seule fois, à la publication, à l’audience de l’événement.',
                         },
                         { section: 'Formulaire d’inscription' },
                         {
@@ -3454,6 +3470,23 @@
                             hint: 'Laisser vide si l’information n’est pas confirmée.',
                         },
                         { name: 'code', label: 'Code' },
+                        {
+                            name: 'pastor_photo_media_id',
+                            label: 'Photo du responsable pastoral',
+                            type: 'image',
+                            wide: true,
+                        },
+                        {
+                            name: 'assistant_pastor_name',
+                            label: 'Pasteur adjoint',
+                            hint: 'Laisser vide s’il n’y en a pas.',
+                        },
+                        {
+                            name: 'assistant_pastor_photo_media_id',
+                            label: 'Photo du pasteur adjoint',
+                            type: 'image',
+                            wide: true,
+                        },
                         {
                             name: 'description',
                             label: 'Description',

@@ -36,6 +36,7 @@ class StoreEventRequest extends FormRequest
             'official_whatsapp' => ['nullable', 'string', 'max:30'],
             'priority' => ['sometimes', Rule::in(Event::PRIORITIES)],
             'is_featured' => ['boolean'],
+            'notify_subscribers' => ['sometimes', 'boolean'],
             'status' => ['sometimes', Rule::in(Event::STATUSES)],
         ], $this->scopeRules(required: true), RegistrationFields::rules());
     }

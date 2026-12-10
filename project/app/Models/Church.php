@@ -23,7 +23,8 @@ class Church extends Model
     protected $attributes = ['show_polls' => true, 'show_courses' => true];
 
     protected $fillable = [
-        'district_id', 'name', 'slug', 'code', 'pastor_name', 'address', 'commune', 'quartier',
+        'district_id', 'name', 'slug', 'code', 'pastor_name', 'pastor_photo_media_id',
+        'assistant_pastor_name', 'assistant_pastor_photo_media_id', 'address', 'commune', 'quartier',
         'secretariat_phone', 'official_whatsapp', 'official_email', 'latitude', 'longitude',
         'main_service_day', 'main_service_time', 'description', 'image_media_id', 'status',
         'city', 'service_times', 'facebook_url', 'youtube_url', 'instagram_url', 'tiktok_url', 'website_url',
@@ -79,6 +80,22 @@ class Church extends Model
     public function image(): BelongsTo
     {
         return $this->belongsTo(Media::class, 'image_media_id');
+    }
+
+    /**
+     * @return BelongsTo<Media, $this>
+     */
+    public function pastorPhoto(): BelongsTo
+    {
+        return $this->belongsTo(Media::class, 'pastor_photo_media_id');
+    }
+
+    /**
+     * @return BelongsTo<Media, $this>
+     */
+    public function assistantPastorPhoto(): BelongsTo
+    {
+        return $this->belongsTo(Media::class, 'assistant_pastor_photo_media_id');
     }
 
     /**

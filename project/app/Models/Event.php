@@ -31,7 +31,7 @@ class Event extends Model
         'venue_name', 'address', 'commune', 'latitude', 'longitude',
         'contact_phone', 'official_whatsapp', 'priority', 'is_featured', 'status', 'created_by',
         'category_id', 'registration_enabled', 'registration_fields', 'registration_deadline',
-        'registration_capacity', 'registration_confirmation',
+        'registration_capacity', 'registration_confirmation', 'notify_subscribers',
     ];
 
     /** @var array<string, string> */
@@ -46,6 +46,8 @@ class Event extends Model
         'registration_access_restricted' => 'boolean',
         'latitude' => 'float',
         'longitude' => 'float',
+        'notify_subscribers' => 'boolean',
+        'notified_at' => 'datetime',
     ];
 
     protected static function booted(): void

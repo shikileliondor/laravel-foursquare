@@ -8,6 +8,7 @@ use App\Http\Requests\Api\UpdateEventRequest;
 use App\Http\Resources\EventResource;
 use App\Models\AuditLog;
 use App\Models\Event;
+use App\Services\ContentPushPublisher;
 use App\Support\ApiResponse;
 use App\Support\Perimeter;
 use App\Support\PublicCache;
@@ -22,6 +23,8 @@ class EventController extends ApiController
 {
     /** @var list<string> */
     private const WITH = ['cover', 'category', 'district', 'church'];
+
+    public function __construct(private readonly ContentPushPublisher $pushes) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -51,8 +54,9 @@ class EventController extends ApiController
         $event = Event::create(Perimeter::onlyTargetOf($data['scope_type'], $data) + ['created_by' => $request->user()->id]);
 
         AuditLog::record('created', $event);
+        $this->pushes->publishIfDue($event);
 
-        return ApiResponse::ok(EventResource::make($event->load(self::WITH)), 201);
+        return ApiResponse::ok(EventResource::make($event->fresh(self::WITH)), 201);
     }
 
     public function show(string $id): JsonResponse
@@ -88,6 +92,11 @@ class EventController extends ApiController
             return ApiResponse::ok(EventResource::make($event));
         }, 3);
         PublicCache::bump();
+
+        $event = Event::query()->find($id);
+        if ($event && $this->pushes->publishIfDue($event)) {
+            $response = ApiResponse::ok(EventResource::make($event->fresh(self::WITH)?->loadCount('registrations')));
+        }
 
         return $response;
     }
