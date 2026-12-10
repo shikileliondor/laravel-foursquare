@@ -39,9 +39,15 @@ it('optimizes existing images once and falls back to the original url', function
     $this->artisan('foursquare:optimize-media')->expectsOutputToContain('Images optimisées : 0')->assertSuccessful();
 });
 
-it('lets the host edge cache keep public reads for a minute', function () {
-    $this->getJson('/api/v1/news')->assertOk()->assertHeader('X-Cache', 'MISS');
-    $response = $this->getJson('/api/v1/news')->assertOk()->assertHeader('X-Cache', 'HIT');
+it('keeps public reads out of the host edge cache, which nothing purges on publish', function () {
+    $miss = $this->getJson('/api/v1/news')->assertOk()->assertHeader('X-Cache', 'MISS');
+    $hit = $this->getJson('/api/v1/news')->assertOk()->assertHeader('X-Cache', 'HIT');
 
-    expect($response->headers->get('Cache-Control'))->toContain('public')->toContain('max-age=60');
+    foreach ([$miss, $hit] as $response) {
+        expect($response->headers->get('Cache-Control'))
+            ->toContain('no-cache')
+            ->toContain('private')
+            ->not->toContain('public')
+            ->not->toContain('max-age');
+    }
 });

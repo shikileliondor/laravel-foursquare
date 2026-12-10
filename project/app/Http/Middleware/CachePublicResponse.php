@@ -37,7 +37,7 @@ class CachePublicResponse
         }
 
         if (is_array($cached) && ($cached['version'] ?? null) === $version && is_string($cached['body'] ?? null)) {
-            return self::shareable(new JsonResponse($cached['body'], 200, ['X-Cache' => 'HIT'], json: true));
+            return self::notShared(new JsonResponse($cached['body'], 200, ['X-Cache' => 'HIT'], json: true));
         }
 
         $response = $next($request);
@@ -47,7 +47,7 @@ class CachePublicResponse
             try {
                 $store->put($key, ['version' => $version, 'body' => $body], PublicCache::ttl());
                 $response->headers->set('X-Cache', 'MISS');
-                self::shareable($response);
+                self::notShared($response);
             } catch (Throwable $e) {
                 report($e);
             }
@@ -57,13 +57,15 @@ class CachePublicResponse
     }
 
     /**
-     * Le cache de l'hébergeur (Varnish chez LWS) peut alors répondre sans
-     * lancer PHP. Une modification met au plus PublicCache::ttl() à paraître.
+     * Interdit au cache de l'hébergeur (Varnish chez LWS) de garder la
+     * réponse : personne ne peut le vider quand le panel publie, et avec
+     * « public, max-age » les téléphones recevaient l'ancienne copie pendant
+     * tout le TTL, même en tirant pour recharger. Le cache ci-dessus, lui,
+     * est vidé à chaque modification et évite déjà la base de données.
      */
-    private static function shareable(Response $response): Response
+    private static function notShared(Response $response): Response
     {
-        $response->setPublic();
-        $response->setMaxAge(PublicCache::ttl());
+        $response->headers->set('Cache-Control', 'no-cache, private');
 
         return $response;
     }

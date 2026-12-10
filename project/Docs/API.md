@@ -201,7 +201,7 @@ Les identifiants admin sont des UUID (sauf `users`, resté en entier).
 | Mutations admin             | 120 req/min par admin                                  |
 | Uploads                     | 20 req/min par admin                                   |
 
-Les lectures publiques (`GET`, sauf les recherches `search`) sont mises en cache 60 secondes, et le cache est vidé dès qu'un contenu change dans le panel. L'en-tête `X-Cache` vaut `HIT` ou `MISS`. Les images sont renvoyées avec `Cache-Control: immutable` : côté app, un cache disque (par exemple `cached_network_image` en Flutter) évite de les retélécharger.
+Les lectures publiques (`GET`, sauf les recherches `search`) sont mises en cache côté serveur 60 secondes, et le cache est vidé dès qu'un contenu change dans le panel. L'en-tête `X-Cache` vaut `HIT` ou `MISS`. Elles sont renvoyées avec `Cache-Control: no-cache, private` : le cache de l'hébergeur (Varnish chez LWS), que rien ne vide à la publication, ne doit pas les garder, sinon l'app verrait l'ancien contenu jusqu'à expiration. Les images sont renvoyées avec `Cache-Control: immutable` : côté app, un cache disque (par exemple `cached_network_image` en Flutter) évite de les retélécharger.
 
 ## Panel d'administration
 
