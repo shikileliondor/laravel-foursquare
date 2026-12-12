@@ -193,6 +193,13 @@
         document.addEventListener('keydown', (event) => {
             if (event.key === 'Escape' && menuOpen) setOpen(false);
         });
+        // Le bouton menu disparaît sur grand écran : un menu resté ouvert
+        // pendant l'agrandissement de la fenêtre se referme.
+        window
+            .matchMedia('(min-width: 1180px)')
+            .addEventListener?.('change', (event) => {
+                if (event.matches && menuOpen) setOpen(false);
+            });
         $$('a', menu).forEach((link) =>
             link.addEventListener('click', () => setOpen(false)),
         );

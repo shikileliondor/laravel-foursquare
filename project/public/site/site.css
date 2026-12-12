@@ -454,6 +454,7 @@ p {
 .hd-name span {
     font: italic 400 1.28rem/1.1 var(--serif);
     letter-spacing: -0.01em;
+    white-space: nowrap;
 }
 .hd-nav {
     display: none;
@@ -466,6 +467,7 @@ p {
     letter-spacing: 0.18em;
     text-transform: uppercase;
     text-decoration: none;
+    white-space: nowrap;
 }
 .hd-nav a::after {
     content: '';
@@ -492,9 +494,14 @@ p {
     visibility: hidden;
     opacity: 0;
 }
+/* Grand écran : tous les liens sont dans l'en-tête, le bouton menu
+   ferait doublon. */
 @media (min-width: 1180px) {
     .hd-nav {
         display: flex;
+    }
+    .hd-in > .burger {
+        display: none;
     }
 }
 @media (min-width: 760px) {
@@ -506,6 +513,17 @@ p {
     .has-hero .hd:not(.is-solid) .hd-cta {
         --fill: #fff;
         --fill-text: var(--ink);
+    }
+}
+/* Entre 1180 et 1400 px, les six liens et le bouton ne tiennent pas
+   ensemble : le bouton mène à la même page que « Notre église » (ou
+   « Églises »), il cède la place. */
+@media (min-width: 1180px) and (max-width: 1399px) {
+    .hd-cta {
+        display: none;
+    }
+    .hd-nav {
+        gap: 24px;
     }
 }
 @media (max-width: 420px) {

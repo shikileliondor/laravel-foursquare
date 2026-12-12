@@ -59,7 +59,7 @@
             <span class="hd-name"><small>{{ $brandTop }}</small><span>{{ $brandName }}</span></span>
         </a>
         <nav class="hd-nav" aria-label="Raccourcis">
-            @foreach (array_slice($nav, 1, 5) as [$route, $label, $pattern])
+            @foreach (array_slice($nav, 1) as [$route, $label, $pattern])
                 <a href="{{ route($route) }}" @if (request()->routeIs($pattern)) aria-current="page" @endif>{{ $label }}</a>
             @endforeach
         </nav>
