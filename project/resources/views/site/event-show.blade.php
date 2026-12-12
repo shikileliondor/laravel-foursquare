@@ -24,25 +24,47 @@
     ]), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
 @endpush
 @section('content')
-    <article class="article">
-        <a class="back" href="{{ route('site.events.index') }}">← Événements</a>
-        @include('site.partials.badge', ['item' => $item])
-        <h1>{{ $item->title }}</h1>
-        @if ($item->cover)<img class="hero-img" src="{{ $item->cover->url() }}" alt="">@endif
-        <dl class="facts card">
-            <div><dt>Quand</dt><dd>{{ \App\Support\SiteFormat::eventWhen($item) }}</dd></div>
-            @if ($place)<div><dt>Où</dt><dd>{{ $place }}</dd></div>@endif
-            @if ($item->organizer_name)<div><dt>Organisé par</dt><dd>{{ $item->organizer_name }}</dd></div>@endif
-            @if ($item->contact_phone)<div><dt>Contact</dt><dd>{{ $item->contact_phone }}</dd></div>@endif
-        </dl>
-        @if ($map || $tel || $wa)
-            <p class="actions">
-                @if ($map)<a class="btn btn-blue" href="{{ $map }}" rel="noopener" target="_blank">Voir sur la carte</a>@endif
-                @if ($tel)<a class="btn btn-ghost" href="{{ $tel }}">Appeler</a>@endif
-                @if ($wa)<a class="btn btn-ghost" href="{{ $wa }}" rel="noopener" target="_blank">WhatsApp</a>@endif
-            </p>
+    <article>
+        <header class="page-hero">
+            <div class="wrap">
+                <nav class="crumbs" aria-label="Fil d’Ariane" data-reveal>
+                    <a href="{{ route('home') }}">Accueil</a><span aria-hidden="true">/</span><a href="{{ route('site.events.index') }}">Événements</a>
+                </nav>
+                <div data-reveal>@include('site.partials.badge', ['item' => $item])</div>
+                <h1 class="h1 h1--post" data-split>{{ $item->title }}</h1>
+                <p class="page-hero-meta" data-reveal>{{ \App\Support\SiteFormat::eventWhen($item) }}@if ($item->status === 'CANCELLED') · <strong>Annulé</strong>@endif</p>
+            </div>
+        </header>
+        @if ($item->cover)
+            <figure class="post-cover" data-reveal="clip"><img src="{{ $item->cover->url() }}" alt=""></figure>
         @endif
-        @if ($item->description)<div class="prose">{!! \App\Support\SiteFormat::html($item->description) !!}</div>@endif
-        @include('site.partials.share', ['title' => $item->title])
+        <div class="wrap page-body">
+            <div class="post-grid">
+                <div>
+                    @if ($item->description)
+                        <div class="prose" data-reveal>{!! \App\Support\SiteFormat::html($item->description) !!}</div>
+                    @else
+                        <p class="lead" data-reveal>Toutes les informations pratiques sont réunies ci-contre.</p>
+                    @endif
+                    @include('site.partials.share', ['title' => $item->title])
+                    @include('site.partials.back', ['href' => route('site.events.index'), 'label' => 'Tout l’agenda'])
+                </div>
+                <aside class="post-aside" data-reveal>
+                    <dl class="facts">
+                        <div><dt>Quand</dt><dd>{{ \App\Support\SiteFormat::eventWhen($item) }}</dd></div>
+                        @if ($place)<div><dt>Où</dt><dd>{{ $place }}</dd></div>@endif
+                        @if ($item->organizer_name)<div><dt>Organisé par</dt><dd>{{ $item->organizer_name }}</dd></div>@endif
+                        @if ($item->contact_phone)<div><dt>Contact</dt><dd>{{ $item->contact_phone }}</dd></div>@endif
+                    </dl>
+                    @if ($map || $tel || $wa)
+                        <p class="actions">
+                            @if ($map)<a class="btn btn-solid" href="{{ $map }}" rel="noopener" target="_blank">Voir sur la carte</a>@endif
+                            @if ($tel)<a class="btn" href="{{ $tel }}">Appeler</a>@endif
+                            @if ($wa)<a class="btn" href="{{ $wa }}" rel="noopener" target="_blank">WhatsApp</a>@endif
+                        </p>
+                    @endif
+                </aside>
+            </div>
+        </div>
     </article>
 @endsection

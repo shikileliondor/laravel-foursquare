@@ -1,1 +1,1 @@
-<div class="empty"><p>{{ $text }}</p></div>
+<div class="empty" data-reveal><p>{{ $text }}</p></div>

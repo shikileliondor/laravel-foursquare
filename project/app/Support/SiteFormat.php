@@ -12,6 +12,12 @@ use Carbon\CarbonInterface;
 /** Mise en forme française du site public (dates, portées, liens). */
 final class SiteFormat
 {
+    /** Date à l'heure d'Abidjan, en français (jour, mois abrégé…). */
+    public static function local(CarbonInterface $date): CarbonInterface
+    {
+        return $date->copy()->timezone('Africa/Abidjan')->locale('fr');
+    }
+
     public static function date(?CarbonInterface $date): string
     {
         return $date ? $date->copy()->timezone('Africa/Abidjan')->locale('fr')->translatedFormat('l j F Y') : '';

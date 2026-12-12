@@ -42,19 +42,28 @@ class SiteController extends Controller
     public function __construct()
     {
         view()->share('siteChurch', $this->church());
+        view()->share('siteSocial', Setting::socialLinks());
     }
 
     public function home(): View
     {
         $church = $this->church();
+        $church?->loadMissing('image');
+        $featured = $this->newsQuery($church)->where('is_featured', true)->latest('published_at')->limit(3)->get();
 
         return view('site.home', [
             'banners' => Banner::query()->visible()->with('media')->orderBy('display_order')->limit(5)->get(),
-            'featured' => $this->newsQuery($church)->where('is_featured', true)->latest('published_at')->limit(3)->get(),
-            'latest' => $this->newsQuery($church)->latest('published_at')->limit(6)->get(),
+            // À la une d'abord, puis les plus récentes, sans doublon.
+            'news' => $featured->merge($this->newsQuery($church)->latest('published_at')->limit(8)->get())->unique('id')->take(8)->values(),
             'events' => $this->eventsQuery($church)->timeStatus('UPCOMING')->orderBy('start_at')->limit(4)->get(),
             'verse' => DailyVerse::query()->whereDate('publication_date', today())->first(),
-            'meditation' => DailyMeditation::query()->published()->whereDate('publication_date', today())->first(),
+            'meditation' => DailyMeditation::query()->published()->with('image')->whereDate('publication_date', today())->first()
+                ?? DailyMeditation::query()->published()->with('image')->latest('publication_date')->first(),
+            'discover' => $this->sections()->first(),
+            'stats' => [
+                'churches' => Church::query()->active()->count(),
+                'districts' => District::query()->active()->count(),
+            ],
             'social' => Setting::socialLinks(),
         ]);
     }
@@ -177,7 +186,7 @@ class SiteController extends Controller
 
     private function churchPage(Church $church): View
     {
-        $church->load(['district', 'image']);
+        $church->load(['district', 'image', 'pastorPhoto', 'assistantPastorPhoto']);
 
         return view('site.church-show', [
             'church' => $church,
