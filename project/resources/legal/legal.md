@@ -1,22 +1,21 @@
 # Mentions légales
 
-**Dernière mise à jour : 27 novembre 2026**
+**Dernière mise à jour : 12 décembre 2026**
 
 ## Éditeur du service
 
-L’application **Foursquare Côte d’Ivoire**, le site public et l’interface d’administration sont édités par l’**Église Évangélique Internationale Foursquare Côte d’Ivoire**, organisation religieuse établie en Côte d’Ivoire.
+Les applications mobiles **REV Connect** et **Foursquare Côte d’Ivoire**, le site public et l’interface d’administration sont édités par l’**Église Foursquare Niangon Révélation**, église locale membre de l’Église Évangélique Internationale Foursquare Côte d’Ivoire (District de la Côtière).
 
-- Siège national : Cocody, Riviera M’Badon, Abidjan, Côte d’Ivoire
 - Site du service : [api.studiobeyam.net](https://api.studiobeyam.net)
-- Contact : par courrier au siège national ou par l’intermédiaire de l’église Foursquare locale concernée
+- Contact : Brou Effobi Morel Yann Aimé, directeur de la publication — [morelyann10@gmail.com](mailto:morelyann10@gmail.com)
 
 ## Direction de la publication
 
-La direction de la publication est assurée par le **Président national de l’Église Évangélique Internationale Foursquare Côte d’Ivoire**, en sa qualité de représentant de l’organisation.
+La direction de la publication est assurée par **Brou Effobi Morel Yann Aimé**.
 
 ## Conception et exploitation technique
 
-La conception et l’exploitation technique du service sont assurées pour le compte de l’éditeur par **Studio Beyam**. Cette intervention technique ne transfère pas à Studio Beyam la responsabilité éditoriale des contenus publiés par l’organisation, ses districts ou ses églises.
+La conception et l’exploitation technique du service sont assurées pour le compte de l’éditeur par **Studio Beyam**, dirigé par **Brou Effobi Morel Yann Aimé**. Cette intervention technique ne transfère pas à Studio Beyam la responsabilité éditoriale des contenus publiés par l’éditeur, les districts ou les églises.
 
 ## Hébergement
 
@@ -46,7 +45,7 @@ L’application peut ouvrir un site, une carte, une vidéo, un réseau social ou
 
 ## Signalement
 
-Une erreur, un contenu illicite ou une atteinte à un droit peut être signalé auprès de l’église ou du district à l’origine du contenu, ou par courrier au siège national avec les éléments permettant d’identifier précisément la publication concernée.
+Une erreur, un contenu illicite ou une atteinte à un droit peut être signalé à **Brou Effobi Morel Yann Aimé**, directeur de la publication, à l’adresse [morelyann10@gmail.com](mailto:morelyann10@gmail.com), avec les éléments permettant d’identifier précisément la publication concernée.
 
 ## Droit applicable
 
