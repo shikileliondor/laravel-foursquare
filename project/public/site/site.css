@@ -634,16 +634,20 @@ p {
 .menu:target .menu-bg {
     clip-path: circle(160% at calc(100% - var(--gutter) - 27px) 44px);
 }
+/* La zone qui défile commence sous l'en-tête : le contenu ne passe jamais
+   sous le logo, et un menu plus haut que l'écran reste lisible en entier. */
 .menu-in {
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
     gap: clamp(32px, 6vw, 120px);
     align-items: end;
-    height: 100%;
-    padding-top: calc(var(--hd-h) + 4vh);
+    height: calc(100% - var(--hd-h));
+    margin-top: var(--hd-h);
+    padding-top: 4vh;
     padding-bottom: 7vh;
     overflow-y: auto;
+    overscroll-behavior: contain;
 }
 .menu-nav ol {
     margin: 0;
@@ -761,14 +765,27 @@ p {
 .js .menu-close {
     display: none;
 }
+/* Mobile : colonne unique calée en bas tant qu'elle tient ; sinon elle
+   repart du haut (une marge automatique ne déborde jamais hors de portée
+   du défilement, contrairement à align-content: end). */
 @media (max-width: 860px) {
     .menu-in {
-        grid-template-columns: 1fr;
-        align-content: end;
-        gap: 40px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 36px;
+        padding-top: 2vh;
+        padding-bottom: 5vh;
+    }
+    .menu-nav {
+        margin-top: auto;
+    }
+    .menu-label {
+        font-size: clamp(2rem, 5.4vh, 2.8rem);
     }
     .menu-side {
         gap: 22px;
+        padding-bottom: 0;
     }
 }
 
