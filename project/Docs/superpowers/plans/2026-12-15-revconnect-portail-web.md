@@ -33,11 +33,13 @@
 ### Task 1: Contrats publics et compatibilité des routes
 
 **Files:**
+
 - Modify: `routes/web.php`
 - Modify: `app/Http/Controllers/Web/SiteController.php`
 - Modify: `tests/Feature/SitePagesTest.php`
 
 **Interfaces:**
+
 - Consumes: modèles `News`, `Event`, `DailyVerse`, `DailyMeditation`, `Course`, `Poll`, `Church`, `DiscoverSection`.
 - Produces: routes nommées stables et méthodes de contrôleur pour toutes les pages publiques disponibles.
 
@@ -49,6 +51,7 @@
 ### Task 2: Schéma éditorial et paramètres dynamiques
 
 **Files:**
+
 - Create: `database/migrations/2026_12_15_000001_add_revconnect_editorial_fields.php`
 - Create: `database/migrations/2026_12_15_000002_create_site_sections_and_navigation.php`
 - Create: `app/Models/SiteSection.php`
@@ -58,6 +61,7 @@
 - Test: `tests/Feature/RevConnectSettingsTest.php`
 
 **Interfaces:**
+
 - Consumes: `Setting::read/write`, médias existants et mécanisme `RefreshesPublicCache`.
 - Produces: champs éditoriaux d’article, réglages de marque/SEO/footer et blocs d’accueil ordonnables.
 
@@ -69,6 +73,7 @@
 ### Task 3: Design system, header et footer RevConnect
 
 **Files:**
+
 - Modify: `resources/views/site/layout.blade.php`
 - Modify: `public/site/site.css`
 - Modify: `public/site/site.js`
@@ -77,6 +82,7 @@
 - Test: `tests/Feature/RevConnectLayoutTest.php`
 
 **Interfaces:**
+
 - Consumes: réglages, navigation et informations d’église de Task 2.
 - Produces: layout public responsive, accessible, sticky, recherche et menu mobile.
 
@@ -88,6 +94,7 @@
 ### Task 4: Accueil éditorial dynamique
 
 **Files:**
+
 - Modify: `app/Http/Controllers/Web/SiteController.php`
 - Modify: `resources/views/site/home.blade.php`
 - Create: `resources/views/site/partials/editorial-card.blade.php`
@@ -95,6 +102,7 @@
 - Test: `tests/Feature/RevConnectHomeTest.php`
 
 **Interfaces:**
+
 - Consumes: blocs activés/ordonnés, contenus publiés et médias optimisés.
 - Produces: accueil 12 colonnes avec une, actualités, verset, vie, agenda, foi, dossiers, TV, formations, église, application et newsletter.
 
@@ -106,6 +114,7 @@
 ### Task 5: Pages éditoriales et SEO article
 
 **Files:**
+
 - Modify: `resources/views/site/news-index.blade.php`
 - Modify: `resources/views/site/news-show.blade.php`
 - Create: `resources/views/site/search.blade.php`
@@ -115,6 +124,7 @@
 - Test: `tests/Feature/RevConnectEditorialPagesTest.php`
 
 **Interfaces:**
+
 - Consumes: routes de Task 1 et champs de Task 2.
 - Produces: listes filtrables, article complet, recherche, Open Graph, canonicals, JSON-LD et sitemap enrichi.
 
@@ -126,6 +136,7 @@
 ### Task 6: Modules existants sur le web public
 
 **Files:**
+
 - Modify: `resources/views/site/events-index.blade.php`
 - Modify: `resources/views/site/event-show.blade.php`
 - Modify: `resources/views/site/meditations-index.blade.php`
@@ -135,6 +146,7 @@
 - Test: `tests/Feature/RevConnectModulesTest.php`
 
 **Interfaces:**
+
 - Consumes: événements/inscriptions, méditations, formations, sondages, découverte et église déjà exposés par l’API.
 - Produces: agenda, programme, foi, formations, médias, pastorat et pages institutionnelles cohérentes.
 
@@ -146,6 +158,7 @@
 ### Task 7: Administration « Gestion du site web »
 
 **Files:**
+
 - Modify: `app/Http/Controllers/DashboardController.php`
 - Modify: `resources/js/pages/dashboard.tsx`
 - Modify: `resources/js/components/app-sidebar.tsx`
@@ -158,6 +171,7 @@
 - Test: `tests/Feature/RevConnectAdminTest.php`
 
 **Interfaces:**
+
 - Consumes: API admin, policies, audit logs, réglages et blocs des Tasks 1–2.
 - Produces: statistiques réelles, formulaires de configuration, navigation du panel et gestion ordonnée des blocs.
 
@@ -169,6 +183,7 @@
 ### Task 8: Rôles éditoriaux et permissions granulaires
 
 **Files:**
+
 - Modify: `app/Enums/AdminRole.php`
 - Modify: `app/Models/User.php`
 - Modify: `app/Providers/AppServiceProvider.php`
@@ -177,6 +192,7 @@
 - Test: `tests/Feature/RevConnectPermissionsTest.php`
 
 **Interfaces:**
+
 - Consumes: périmètres existants et `AuditLog`.
 - Produces: administrateur du site, rédacteur en chef, rédacteur, média et pastoral avec capacités explicites.
 
@@ -188,6 +204,7 @@
 ### Task 9: Sécurité, accessibilité et vérification finale
 
 **Files:**
+
 - Modify: `app/Providers/AppServiceProvider.php`
 - Modify: `resources/views/errors/404.blade.php`
 - Modify: `resources/views/errors/500.blade.php`
@@ -195,6 +212,7 @@
 - Create: `tests/Feature/RevConnectSecurityTest.php`
 
 **Interfaces:**
+
 - Consumes: toutes les fonctionnalités précédentes.
 - Produces: garde-fous de formulaires, pages d’erreur de marque et preuve de livraison.
 

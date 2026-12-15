@@ -234,8 +234,16 @@
         $$('[data-share-text]').forEach((button) => {
             button.addEventListener('click', async () => {
                 const text = button.dataset.shareText || document.title;
-                if (navigator.share) await navigator.share({ title: document.title, text, url: window.location.href });
-                else await navigator.clipboard?.writeText(`${text} ${window.location.href}`);
+                if (navigator.share)
+                    await navigator.share({
+                        title: document.title,
+                        text,
+                        url: window.location.href,
+                    });
+                else
+                    await navigator.clipboard?.writeText(
+                        `${text} ${window.location.href}`,
+                    );
             });
         });
     }
