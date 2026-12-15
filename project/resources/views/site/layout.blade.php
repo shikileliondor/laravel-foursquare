@@ -39,6 +39,7 @@
     <link rel="preload" href="/site/fonts/baskervville.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/site/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ $asset('site.css') }}">
+    <script>document.documentElement.classList.add('js');if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion');</script>
     <script src="{{ $asset('site.js') }}" defer></script>
     @stack('head')
 </head>
@@ -79,7 +80,6 @@
             <a href="{{ route('site.departments') }}">Départements</a>
             <a href="{{ route('site.pastoral') }}">Pastorat</a>
             <a href="{{ route('site.dossiers') }}">Dossiers</a>
-            <a href="{{ route('site.testimonies') }}">Témoignages</a>
             <a href="{{ route('site.churches.index') }}">Nos églises</a>
         </nav>
     </div>

@@ -2741,6 +2741,69 @@ p {
 .portal-info dd {
     margin: 4px 0 0;
 }
+.portal-series {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+.portal-series-card {
+    min-width: 0;
+}
+.portal-series-card > a {
+    position: relative;
+    display: block;
+    height: clamp(340px, 38vw, 480px);
+    overflow: hidden;
+    border-radius: 4px;
+    color: #fff;
+    background: #171717;
+    text-decoration: none;
+}
+.portal-series-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+}
+.portal-series-card > a:hover img {
+    transform: scale(1.025);
+}
+.portal-series-card > a::after {
+    content: '';
+    position: absolute;
+    inset: 58% 0 0;
+    background: rgb(0 0 0 / 0.7);
+}
+.portal-series-card div {
+    position: absolute;
+    z-index: 1;
+    inset: auto 24px 24px;
+}
+.portal-series-card .rev-category {
+    display: inline-block;
+    padding: 4px 8px;
+    color: #fff;
+    background: #b7192b;
+}
+.portal-series-card h2 {
+    margin: 10px 0 0;
+    font:
+        400 clamp(1.35rem, 2.2vw, 2rem) / 1.12 Baskervville,
+        Georgia,
+        serif;
+}
+@media (max-width: 800px) {
+    .portal-series {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 540px) {
+    .portal-series {
+        grid-template-columns: 1fr;
+    }
+    .portal-series-card > a {
+        height: 360px;
+    }
+}
 
 /* RevConnect — direction éditoriale 2026 */
 :root {
@@ -3603,5 +3666,87 @@ body {
     .rev-drawer,
     .rev-search {
         display: none !important;
+    }
+}
+
+/* Animations éditoriales légères */
+.rev-header {
+    transition:
+        transform 0.28s ease,
+        box-shadow 0.28s ease;
+}
+.rev-header.is-hidden {
+    transform: translateY(-100%);
+}
+.rev-header.is-scrolled {
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
+}
+.rev-main-nav a {
+    transition: color 0.2s ease;
+}
+.rev-main-nav a[aria-current='page']::after {
+    transform-origin: left;
+    animation: rev-line-in 0.3s ease both;
+}
+.rev-drawer:not([hidden]) .rev-drawer-panel {
+    animation: rev-slide-in 0.28s ease both;
+}
+.rev-search:not([hidden]) form {
+    animation: rev-rise-in 0.24s ease both;
+}
+.portal-series-card div {
+    transition: transform 0.25s ease;
+}
+.portal-series-card > a:hover div {
+    transform: translateY(-5px);
+}
+.motion body {
+    animation: rev-page-in 0.22s ease both;
+}
+.motion .rev-reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+        opacity 0.38s ease var(--rev-delay, 0ms),
+        transform 0.38s ease var(--rev-delay, 0ms);
+}
+.motion .rev-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+@keyframes rev-page-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+@keyframes rev-line-in {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+@keyframes rev-slide-in {
+    from {
+        opacity: 0;
+        transform: translateX(-24px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+@keyframes rev-rise-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
     }
 }

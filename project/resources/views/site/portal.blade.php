@@ -9,9 +9,16 @@
         @endif
 
         @if (isset($items) && $items->isNotEmpty())
-            <div class="cards">
+            <div class="cards @if ($page === 'dossiers') portal-series @endif">
                 @foreach ($items as $item)
-                    @if (in_array($page, ['media', 'dossiers', 'testimonies'], true))
+                    @if ($page === 'dossiers')
+                        <article class="portal-series-card">
+                            <a href="{{ route('site.articles.show', $item->slug) }}">
+                                @if ($item->cover)<img src="{{ $item->cover->url() }}" alt="" loading="lazy">@endif
+                                <div><p class="rev-category">Dossier</p><h2>{{ $item->title }}</h2></div>
+                            </a>
+                        </article>
+                    @elseif ($page === 'media')
                         @include('site.partials.news-card')
                     @elseif ($page === 'faith')
                         <article class="card">

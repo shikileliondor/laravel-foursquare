@@ -92,6 +92,6 @@ it('serves the main RevConnect portal sections', function (string $path) {
     '/nous-rejoindre', '/application', '/contact',
 ]);
 
-it('serves dossiers testimonies departments and pastoral pages', function (string $path) {
+it('serves dossiers departments and pastoral pages', function (string $path) {
     $this->get($path)->assertOk()->assertSee('RevConnect');
-})->with(['/dossiers', '/temoignages', '/departements', '/pastorat']);
+})->with(['/dossiers', '/departements', '/pastorat']);

@@ -248,6 +248,46 @@
         });
     }
 
+    function initEditorialMotion() {
+        if (!motion) return;
+        const elements = $$(
+            [
+                '.rev-headline',
+                '.rev-feature-story',
+                '.rev-latest article',
+                '.rev-story',
+                '.rev-agenda article',
+                '.rev-faith-grid',
+                '.rev-tv-feature',
+                '.rev-church',
+                '.portal-series-card',
+                '.page-body > .cards > article',
+            ].join(','),
+        );
+        elements.forEach((element, index) => {
+            element.classList.add('rev-reveal');
+            element.style.setProperty(
+                '--rev-delay',
+                `${Math.min(index % 4, 3) * 55}ms`,
+            );
+        });
+        if (!('IntersectionObserver' in window)) {
+            elements.forEach((element) => element.classList.add('is-visible'));
+            return;
+        }
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                });
+            },
+            { rootMargin: '0px 0px -6% 0px', threshold: 0.06 },
+        );
+        elements.forEach((element) => observer.observe(element));
+    }
+
     /* ------------------------------------------------------------------
        Hero : diaporama, compteur, parallaxe
        ------------------------------------------------------------------ */
@@ -617,6 +657,7 @@
         initMenu();
         initSearch();
         initShare();
+        initEditorialMotion();
         if (motion) {
             initReveals();
             initScrubs();

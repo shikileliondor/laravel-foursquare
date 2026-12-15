@@ -19,7 +19,6 @@ Route::controller(SiteController::class)
         Route::get('medias', 'media')->name('site.media.index');
         Route::get('foi-et-spiritualite', 'faith')->name('site.faith');
         Route::get('dossiers', 'dossiers')->name('site.dossiers');
-        Route::get('temoignages', 'testimonies')->name('site.testimonies');
         Route::get('departements', 'departments')->name('site.departments');
         Route::get('pastorat', 'pastoralTeam')->name('site.pastoral');
         Route::get('evenements', 'eventsIndex')->name('site.events.index');

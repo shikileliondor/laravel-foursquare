@@ -121,11 +121,6 @@ class SiteController extends Controller
         return $this->editorialCategory('dossiers', 'Dossiers', 'Analyses, séries et contenus approfondis.', 'dossier');
     }
 
-    public function testimonies(): View
-    {
-        return $this->editorialCategory('testimonies', 'Témoignages', 'Des histoires de foi, de transformation et d’espérance.', 'témoignage');
-    }
-
     private function editorialCategory(string $page, string $title, string $lead, string $term): View
     {
         $items = $this->newsQuery($this->church())
