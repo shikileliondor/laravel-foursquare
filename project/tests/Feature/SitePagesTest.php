@@ -84,3 +84,14 @@ it('searches published editorial content', function () {
     $this->get('/actualites?q='.urlencode($news->title))->assertOk()->assertSee($news->title);
     $this->get('/actualites?q=contenu-introuvable-revconnect')->assertOk()->assertDontSee($news->title);
 });
+
+it('serves the main RevConnect portal sections', function (string $path) {
+    $this->get($path)->assertOk()->assertSee('RevConnect');
+})->with([
+    '/medias', '/foi-et-spiritualite', '/agenda', '/calendrier', '/programme',
+    '/nous-rejoindre', '/application', '/contact',
+]);
+
+it('serves dossiers testimonies departments and pastoral pages', function (string $path) {
+    $this->get($path)->assertOk()->assertSee('RevConnect');
+})->with(['/dossiers', '/temoignages', '/departements', '/pastorat']);

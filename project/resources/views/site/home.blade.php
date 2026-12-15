@@ -3,9 +3,9 @@
 @section('body_class', 'rev-home')
 @php
     $lead = $news->first();
-    $latest = $news->skip(1)->take(5);
-    $secondary = $news->skip(1)->take(3);
-    $newsGrid = $news->skip(4)->take(4);
+    $secondary = $news->skip(1)->take(2);
+    $latest = $news->skip(3)->take(5);
+    $newsGrid = $news->skip(8)->take(4);
     $formatDate = fn ($date) => $date?->locale('fr')->translatedFormat('d M Y');
     $category = fn ($item) => $item?->category?->name ?? ($item?->church ? 'Vie de l’église' : 'Actualités');
 @endphp
@@ -29,6 +29,16 @@
                 </article>
             @endif
 
+            <div class="rev-feature-stack">
+                @foreach ($secondary as $item)
+                    <article class="rev-feature-story">
+                        @if ($item->cover)<a href="{{ route('site.articles.show', $item->slug) }}"><img src="{{ $item->cover->thumbUrl() }}" alt="" loading="lazy"></a>@endif
+                        <p class="rev-category">{{ $category($item) }}</p>
+                        <h2><a href="{{ route('site.articles.show', $item->slug) }}">{{ $item->title }}</a></h2>
+                    </article>
+                @endforeach
+            </div>
+
             <aside class="rev-latest" aria-labelledby="latest-title">
                 <h2 id="latest-title">Dernières actualités</h2>
                 @forelse ($latest as $item)
@@ -42,17 +52,6 @@
                 @endforelse
             </aside>
         </div>
-
-        @if ($secondary->isNotEmpty())
-            <div class="rev-secondary-grid">
-                @foreach ($secondary as $item)
-                    <article class="rev-story rev-story--horizontal">
-                        @if ($item->cover)<a href="{{ route('site.articles.show', $item->slug) }}"><img src="{{ $item->cover->thumbUrl() }}" alt="" loading="lazy"></a>@endif
-                        <div><p class="rev-category">{{ $category($item) }}</p><h3><a href="{{ route('site.articles.show', $item->slug) }}">{{ $item->title }}</a></h3></div>
-                    </article>
-                @endforeach
-            </div>
-        @endif
     </section>
 
     @if ($newsGrid->isNotEmpty())
@@ -75,9 +74,8 @@
     @if ($verse)
         <section class="rev-verse" aria-labelledby="verse-title">
             <div class="rev-container rev-verse-inner">
-                <p class="rev-category" id="verse-title">Verset du jour</p>
-                <blockquote>« {{ $verse->text }} »</blockquote>
-                <p><strong>{{ $verse->reference }}</strong>@if ($verse->bible_version) · {{ $verse->bible_version }}@endif</p>
+                <div><p class="rev-category" id="verse-title">Verset du jour</p><p><strong>{{ $verse->reference }}</strong>@if ($verse->bible_version) · {{ $verse->bible_version }}@endif</p></div>
+                <blockquote>« {{ str($verse->text)->limit(190) }} »</blockquote>
                 <div class="rev-verse-actions"><button type="button" data-share-text="{{ $verse->text }} — {{ $verse->reference }}">Partager</button><a href="{{ route('site.meditations.index') }}">Lire les méditations</a></div>
             </div>
         </section>

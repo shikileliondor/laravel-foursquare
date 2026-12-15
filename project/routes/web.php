@@ -16,7 +16,16 @@ Route::controller(SiteController::class)
         Route::get('actualites', 'newsIndex')->name('site.news.index');
         Route::get('actualites/{slug}', 'newsShow')->name('site.news.show');
         Route::get('articles/{slug}', 'newsShow')->name('site.articles.show');
+        Route::get('medias', 'media')->name('site.media.index');
+        Route::get('foi-et-spiritualite', 'faith')->name('site.faith');
+        Route::get('dossiers', 'dossiers')->name('site.dossiers');
+        Route::get('temoignages', 'testimonies')->name('site.testimonies');
+        Route::get('departements', 'departments')->name('site.departments');
+        Route::get('pastorat', 'pastoralTeam')->name('site.pastoral');
         Route::get('evenements', 'eventsIndex')->name('site.events.index');
+        Route::get('agenda', 'eventsIndex')->name('site.agenda');
+        Route::get('calendrier', 'eventsIndex')->name('site.calendar');
+        Route::get('programme', 'eventsIndex')->name('site.programme');
         Route::get('evenements/{slug}', 'eventShow')->name('site.events.show');
         Route::get('notre-eglise', 'myChurch')->name('site.church');
         Route::get('eglises', 'churches')->name('site.churches.index');
@@ -25,6 +34,9 @@ Route::controller(SiteController::class)
         Route::get('meditations/{id}', 'meditationShow')->whereUuid('id')->name('site.meditations.show');
         Route::get('decouvrir', 'discover')->name('site.discover.index');
         Route::get('decouvrir/{key}', 'discoverShow')->name('site.discover.show');
+        Route::get('nous-rejoindre', 'join')->name('site.join');
+        Route::get('application', 'application')->name('site.application');
+        Route::get('contact', 'contact')->name('site.contact');
         Route::get('sitemap.xml', 'sitemap')->name('site.sitemap');
     });
 

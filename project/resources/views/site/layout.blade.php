@@ -2,7 +2,7 @@
     $siteName = config('site.name');
     $church = $siteChurch ?? null;
     $asset = fn (string $path): string => '/site/'.$path.'?v='.@filemtime(public_path('site/'.$path));
-    $visit = $church ? route('site.church') : route('site.churches.index');
+    $visit = route('site.join');
     $address = $church ? collect([$church->address, $church->quartier, $church->commune, $church->city])->filter()->unique()->implode(', ') : null;
     $service = $church ? collect([$church->main_service_day, $church->main_service_time])->filter()->implode(' · ') : null;
     $socialLinks = array_filter([
@@ -14,9 +14,9 @@
     $nav = [
         ['home', 'À la une', 'home'],
         ['site.news.index', 'Actualités', 'site.news.*|site.articles.*'],
-        ['site.meditations.index', 'Foi', 'site.meditations.*'],
+        ['site.faith', 'Foi', 'site.faith|site.meditations.*'],
         ['site.events.index', 'Événements', 'site.events.*'],
-        ['site.news.index', 'Médias', 'site.media.*'],
+        ['site.media.index', 'Médias', 'site.media.*'],
         [$church ? 'site.church' : 'site.churches.index', 'Mon église', 'site.church*'],
     ];
 @endphp
@@ -76,6 +76,10 @@
         <nav aria-label="Menu mobile">
             @foreach ($nav as [$route, $label])<a href="{{ route($route) }}">{{ $label }}</a>@endforeach
             <a href="{{ route('site.discover.index') }}">Découvrir</a>
+            <a href="{{ route('site.departments') }}">Départements</a>
+            <a href="{{ route('site.pastoral') }}">Pastorat</a>
+            <a href="{{ route('site.dossiers') }}">Dossiers</a>
+            <a href="{{ route('site.testimonies') }}">Témoignages</a>
             <a href="{{ route('site.churches.index') }}">Nos églises</a>
         </nav>
     </div>
@@ -94,7 +98,7 @@
 <footer class="rev-footer">
     <div class="rev-container rev-footer-grid">
         <div class="rev-footer-brand"><a class="rev-logo rev-logo--footer" href="{{ route('home') }}"><img src="/assets/brand/revconnect-logo.png" alt="RevConnect" width="150" height="78"></a><p>Le portail officiel de l’Église Foursquare Niangon Révélation.</p></div>
-        <div><h2>Rubriques</h2><a href="{{ route('site.news.index') }}">Actualités</a><a href="{{ route('site.meditations.index') }}">Foi et spiritualité</a><a href="{{ route('site.events.index') }}">Événements</a><a href="{{ route('site.discover.index') }}">Découvrir</a></div>
+        <div><h2>Rubriques</h2><a href="{{ route('site.news.index') }}">Actualités</a><a href="{{ route('site.faith') }}">Foi et spiritualité</a><a href="{{ route('site.events.index') }}">Événements</a><a href="{{ route('site.media.index') }}">Médias</a></div>
         <div><h2>{{ $church ? 'Notre église' : 'Nos implantations' }}</h2>@if ($church)<p>{{ $address }}</p>@if ($service)<p>Culte : {{ $service }}</p>@endif @if ($church->official_email)<a href="mailto:{{ $church->official_email }}">{{ $church->official_email }}</a>@endif @else<a href="{{ route('site.churches.index') }}">Trouver une église</a>@endif</div>
         <div><h2>Newsletter</h2><p>Recevez l’essentiel de la vie de l’église.</p><a class="rev-outline-button" href="mailto:{{ $church?->official_email ?? config('mail.from.address') }}?subject=Inscription%20newsletter">S’inscrire</a></div>
     </div>

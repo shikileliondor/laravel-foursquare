@@ -95,6 +95,88 @@ class SiteController extends Controller
         ]);
     }
 
+    public function media(): View
+    {
+        return view('site.portal', [
+            'page' => 'media',
+            'title' => 'RevConnect TV & Médias',
+            'lead' => 'Prédications, émissions et contenus à revoir.',
+            'items' => $this->newsQuery($this->church())->whereNotNull('cover_media_id')->latest('published_at')->limit(12)->get(),
+        ]);
+    }
+
+    public function faith(): View
+    {
+        return view('site.portal', [
+            'page' => 'faith',
+            'title' => 'Foi et spiritualité',
+            'lead' => 'Versets, méditations et ressources pour grandir dans la foi.',
+            'items' => DailyMeditation::query()->published()->with('image')->latest('publication_date')->limit(12)->get(),
+            'verse' => DailyVerse::query()->whereDate('publication_date', today())->first(),
+        ]);
+    }
+
+    public function dossiers(): View
+    {
+        return $this->editorialCategory('dossiers', 'Dossiers', 'Analyses, séries et contenus approfondis.', 'dossier');
+    }
+
+    public function testimonies(): View
+    {
+        return $this->editorialCategory('testimonies', 'Témoignages', 'Des histoires de foi, de transformation et d’espérance.', 'témoignage');
+    }
+
+    private function editorialCategory(string $page, string $title, string $lead, string $term): View
+    {
+        $items = $this->newsQuery($this->church())
+            ->whereHas('category', fn ($query) => $query->where('name', 'like', '%'.$term.'%'))
+            ->latest('published_at')->limit(12)->get();
+
+        return view('site.portal', compact('page', 'title', 'lead', 'items'));
+    }
+
+    public function departments(): View
+    {
+        return view('site.portal', [
+            'page' => 'departments',
+            'title' => 'Départements',
+            'lead' => 'Découvrez les ministères et équipes qui font vivre notre communauté.',
+            'items' => $this->sections()->where(fn ($query) => $query->where('key', 'like', '%department%')->orWhere('title', 'like', '%département%'))->get(),
+        ]);
+    }
+
+    public function pastoralTeam(): View
+    {
+        $church = $this->church();
+
+        return view('site.portal', [
+            'page' => 'pastoral',
+            'title' => 'Équipe pastorale',
+            'lead' => 'Les serviteurs qui accompagnent et conduisent la communauté.',
+            'items' => $church?->leaders()->where('is_published', true)->with('photo')->get() ?? collect(),
+        ]);
+    }
+
+    public function join(): View
+    {
+        return $this->portal('join', 'Nous rejoindre', 'Préparez votre première visite et découvrez notre communauté.');
+    }
+
+    public function application(): View
+    {
+        return $this->portal('application', 'Application RevConnect', 'Retrouvez les actualités, événements et ressources spirituelles sur mobile.');
+    }
+
+    public function contact(): View
+    {
+        return $this->portal('contact', 'Contact', 'Écrivez-nous ou retrouvez les informations pratiques de l’église.');
+    }
+
+    private function portal(string $page, string $title, string $lead): View
+    {
+        return view('site.portal', compact('page', 'title', 'lead'));
+    }
+
     private function eventsQuery(?Church $church): mixed
     {
         return Event::query()->published()->relevantTo($church)->with(self::RELATIONS);
