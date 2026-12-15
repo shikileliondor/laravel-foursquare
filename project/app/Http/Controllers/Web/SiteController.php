@@ -37,7 +37,7 @@ class SiteController extends Controller
         EncryptCookies::class,
     ];
 
-    private const RELATIONS = ['cover', 'district', 'church'];
+    private const RELATIONS = ['cover', 'district', 'church', 'category'];
 
     public function __construct()
     {
@@ -54,7 +54,7 @@ class SiteController extends Controller
         return view('site.home', [
             'banners' => Banner::query()->visible()->with('media')->orderBy('display_order')->limit(5)->get(),
             // À la une d'abord, puis les plus récentes, sans doublon.
-            'news' => $featured->merge($this->newsQuery($church)->latest('published_at')->limit(8)->get())->unique('id')->take(8)->values(),
+            'news' => $featured->merge($this->newsQuery($church)->latest('published_at')->limit(12)->get())->unique('id')->take(12)->values(),
             'events' => $this->eventsQuery($church)->timeStatus('UPCOMING')->orderBy('start_at')->limit(4)->get(),
             'verse' => DailyVerse::query()->whereDate('publication_date', today())->first(),
             'meditation' => DailyMeditation::query()->published()->with('image')->whereDate('publication_date', today())->first()
@@ -76,12 +76,15 @@ class SiteController extends Controller
     public function newsIndex(Request $request): View
     {
         $scope = in_array($request->query('portee'), ['NATIONAL', 'DISTRICT', 'CHURCH'], true) ? $request->query('portee') : null;
+        $search = trim($request->string('q')->toString());
 
         return view('site.news-index', [
             'items' => $this->newsQuery($this->church())
                 ->when($scope, fn ($q) => $q->where('scope_type', $scope))
+                ->search($search)
                 ->orderByDesc('published_at')->paginate(12)->withQueryString(),
             'scope' => $scope,
+            'q' => $search,
         ]);
     }
 

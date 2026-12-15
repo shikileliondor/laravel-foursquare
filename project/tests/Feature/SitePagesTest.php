@@ -51,3 +51,36 @@ it('switches to national mode without a site church', function () {
     $this->get('/')->assertOk()->assertDontSee('Notre église');
     $this->get('/notre-eglise')->assertNotFound();
 });
+
+it('renders the RevConnect editorial header and homepage sections', function () {
+    DailyVerse::create([
+        'text' => 'Ta parole est une lampe à mes pieds',
+        'reference' => 'Psaume 119:105',
+        'bible_version' => 'LSG',
+        'publication_date' => today(),
+    ]);
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('revconnect', false)
+        ->assertSee('À la une')
+        ->assertSee('Dernières actualités')
+        ->assertSee('Verset du jour')
+        ->assertSee('RevConnect TV')
+        ->assertSee('Psaume 119:105');
+});
+
+it('keeps the editorial article route compatible with the historic news route', function () {
+    $news = News::query()->firstOrFail();
+
+    $this->get('/articles/'.$news->slug)
+        ->assertOk()
+        ->assertSee($news->title);
+});
+
+it('searches published editorial content', function () {
+    $news = News::query()->firstOrFail();
+
+    $this->get('/actualites?q='.urlencode($news->title))->assertOk()->assertSee($news->title);
+    $this->get('/actualites?q=contenu-introuvable-revconnect')->assertOk()->assertDontSee($news->title);
+});

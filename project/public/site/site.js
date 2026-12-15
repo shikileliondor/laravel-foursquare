@@ -163,6 +163,7 @@
 
         const setOpen = (open) => {
             menuOpen = open;
+            menu.hidden = !open;
             menu.classList.toggle('is-open', open);
             menu.setAttribute('aria-hidden', String(!open));
             menu.inert = !open;
@@ -203,9 +204,40 @@
         $$('a', menu).forEach((link) =>
             link.addEventListener('click', () => setOpen(false)),
         );
+        $$('[data-menu-close]', menu).forEach((button) =>
+            button.addEventListener('click', () => setOpen(false)),
+        );
         if (window.location.hash === '#menu') {
             history.replaceState(null, '', window.location.pathname);
         }
+    }
+
+    function initSearch() {
+        const panel = $('[data-search]');
+        const open = $('[data-search-open]');
+        const close = $('[data-search-close]');
+        if (!panel || !open || !close) return;
+        const setOpen = (visible) => {
+            panel.hidden = !visible;
+            root.classList.toggle('menu-open', visible);
+            if (visible) window.setTimeout(() => $('input', panel)?.focus(), 0);
+            else open.focus();
+        };
+        open.addEventListener('click', () => setOpen(true));
+        close.addEventListener('click', () => setOpen(false));
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !panel.hidden) setOpen(false);
+        });
+    }
+
+    function initShare() {
+        $$('[data-share-text]').forEach((button) => {
+            button.addEventListener('click', async () => {
+                const text = button.dataset.shareText || document.title;
+                if (navigator.share) await navigator.share({ title: document.title, text, url: window.location.href });
+                else await navigator.clipboard?.writeText(`${text} ${window.location.href}`);
+            });
+        });
     }
 
     /* ------------------------------------------------------------------
@@ -575,6 +607,8 @@
 
     function init() {
         initMenu();
+        initSearch();
+        initShare();
         if (motion) {
             initReveals();
             initScrubs();

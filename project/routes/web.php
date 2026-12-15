@@ -15,6 +15,7 @@ Route::controller(SiteController::class)
         Route::get('/', 'home')->name('home');
         Route::get('actualites', 'newsIndex')->name('site.news.index');
         Route::get('actualites/{slug}', 'newsShow')->name('site.news.show');
+        Route::get('articles/{slug}', 'newsShow')->name('site.articles.show');
         Route::get('evenements', 'eventsIndex')->name('site.events.index');
         Route::get('evenements/{slug}', 'eventShow')->name('site.events.show');
         Route::get('notre-eglise', 'myChurch')->name('site.church');
