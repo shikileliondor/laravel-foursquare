@@ -2993,9 +2993,10 @@ body {
 .rev-drawer-panel {
     width: min(420px, 90vw);
     height: 100%;
-    padding: 32px;
+    padding: 24px;
     background: #0b0b0b;
     color: #fff;
+    overflow-y: auto;
 }
 .rev-drawer-head {
     display: flex;
@@ -3015,11 +3016,12 @@ body {
     padding-top: 20px;
 }
 .rev-drawer nav a {
-    padding: 16px 0;
+    padding: 10px 0;
     color: #fff;
     border-bottom: 1px solid #292929;
     font-family: var(--rev-serif);
-    font-size: 1.65rem;
+    font-size: 1.25rem;
+    line-height: 1.15;
     text-decoration: none;
 }
 .rev-search {
