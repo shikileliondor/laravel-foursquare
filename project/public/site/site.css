@@ -2123,7 +2123,7 @@ p {
 }
 .h1--post {
     max-width: 24ch;
-    font-size: clamp(2rem, 4vw, 3.8rem);
+    font-size: clamp(2rem, 3.5vw, 3.25rem);
     line-height: 1.06;
 }
 .post-lead {
