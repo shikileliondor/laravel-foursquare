@@ -35,7 +35,7 @@
     <meta property="og:url" content="{{ url()->current() }}">
     @hasSection('og_image')<meta property="og:image" content="@yield('og_image')">@endif
     <link rel="canonical" href="{{ url()->current() }}">
-    <link rel="icon" href="/admin/logo.jpg">
+    <link rel="icon" href="/assets/brand/revconnect-logo.png">
     <link rel="preload" href="/site/fonts/baskervville.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/site/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ $asset('site.css') }}">
@@ -59,7 +59,7 @@
     <div class="rev-header-shell rev-container">
         <div class="rev-brand-row">
             <button class="rev-icon-button rev-menu-button" type="button" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu" data-menu-toggle><span aria-hidden="true"><i></i><i></i></span></button>
-            <a class="rev-wordmark" data-brand="revconnect" href="{{ route('home') }}" aria-label="RevConnect, accueil"><strong>rev</strong><span>connect</span></a>
+            <a class="rev-wordmark" data-brand="revconnect" href="{{ route('home') }}" aria-label="RevConnect, accueil"><strong>Rev</strong><span>Connect</span></a>
             <button class="rev-icon-button rev-search-button" type="button" aria-label="Rechercher" data-search-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
         </div>
         <nav class="rev-main-nav" aria-label="Navigation principale">
@@ -72,7 +72,7 @@
 
 <div class="rev-drawer" id="menu" data-menu hidden>
     <div class="rev-drawer-panel">
-        <div class="rev-drawer-head"><span class="rev-wordmark"><strong>rev</strong><span>connect</span></span><button type="button" aria-label="Fermer le menu" data-menu-close>Fermer</button></div>
+        <div class="rev-drawer-head"><span class="rev-wordmark"><strong>Rev</strong><span>Connect</span></span><button type="button" aria-label="Fermer le menu" data-menu-close>Fermer</button></div>
         <nav aria-label="Menu mobile">
             @foreach ($nav as [$route, $label])<a href="{{ route($route) }}">{{ $label }}</a>@endforeach
             <a href="{{ route('site.discover.index') }}">Découvrir</a>
@@ -93,7 +93,7 @@
 
 <footer class="rev-footer">
     <div class="rev-container rev-footer-grid">
-        <div class="rev-footer-brand"><a class="rev-wordmark" href="{{ route('home') }}"><strong>rev</strong><span>connect</span></a><p>Le portail officiel de l’Église Foursquare Niangon Révélation.</p></div>
+        <div class="rev-footer-brand"><a class="rev-logo rev-logo--footer" href="{{ route('home') }}"><img src="/assets/brand/revconnect-logo.png" alt="RevConnect" width="150" height="78"></a><p>Le portail officiel de l’Église Foursquare Niangon Révélation.</p></div>
         <div><h2>Rubriques</h2><a href="{{ route('site.news.index') }}">Actualités</a><a href="{{ route('site.meditations.index') }}">Foi et spiritualité</a><a href="{{ route('site.events.index') }}">Événements</a><a href="{{ route('site.discover.index') }}">Découvrir</a></div>
         <div><h2>{{ $church ? 'Notre église' : 'Nos implantations' }}</h2>@if ($church)<p>{{ $address }}</p>@if ($service)<p>Culte : {{ $service }}</p>@endif @if ($church->official_email)<a href="mailto:{{ $church->official_email }}">{{ $church->official_email }}</a>@endif @else<a href="{{ route('site.churches.index') }}">Trouver une église</a>@endif</div>
         <div><h2>Newsletter</h2><p>Recevez l’essentiel de la vie de l’église.</p><a class="rev-outline-button" href="mailto:{{ $church?->official_email ?? config('mail.from.address') }}?subject=Inscription%20newsletter">S’inscrire</a></div>
